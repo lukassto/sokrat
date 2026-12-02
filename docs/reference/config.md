@@ -68,7 +68,7 @@ The default `sort.fold` maps `ä` `ö` `ü` to `a` `o` `u`, `ß` to `ss`, `é` `
 | `update.asset_template` | `"{name}_{version}_{os}_{arch}.tar.gz"` | Archive name, with `{name}`, `{version}`, `{os}` and `{arch}` filled in. |
 | `update.checksums` | `"checksums.txt"` | Name of the checksums file of a release. |
 | `update.attestation_tool` | `"gh"` | Program that verifies build provenance, looked up on `PATH`. |
-| `update.attestation_args` | `["attestation", "verify", "{file}", "--repo", "{repo}", "--source-ref", "refs/tags/v{version}", "--deny-self-hosted-runners"]` | Its arguments, with `{file}`, `{repo}` and `{version}` filled in. |
+| `update.attestation_args` | `["attestation", "verify", "{file}", "--repo", "{repo}", "--signer-workflow", "{repo}/.github/workflows/release-please.yml", "--deny-self-hosted-runners"]` | Its arguments, with `{file}`, `{repo}` and `{version}` filled in. |
 | `update.require_attestation` | `false` | `true` refuses to update when the tool is missing. `false` warns and relies on the checksum only. |
 
 `[watch]` is for `sokrat watch`. Durations are strings such as `"30s"`, `"90s"` or `"2m"`.

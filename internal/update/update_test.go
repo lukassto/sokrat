@@ -293,7 +293,7 @@ func TestAttestationRunsWithConfiguredArguments(t *testing.T) {
 		t.Fatalf("out=%+v err=%v bin=%q", out, err, bin)
 	}
 	joined := strings.Join(fx.gotArgs, " ")
-	for _, want := range []string{"attestation verify", "--repo lukassto/sokrat", "--source-ref refs/tags/v1.2.0", "sokrat_1.2.0_linux_amd64.tar.gz"} {
+	for _, want := range []string{"attestation verify", "--repo lukassto/sokrat", "--signer-workflow lukassto/sokrat/.github/workflows/release-please.yml", "sokrat_1.2.0_linux_amd64.tar.gz"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("args %q lack %q", joined, want)
 		}

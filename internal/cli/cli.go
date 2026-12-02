@@ -238,7 +238,7 @@ func (a *app) add(file, key, short, long string) int {
 }
 
 func (a *app) check(root string) int {
-	rep, err := check.Run(a.env.FS, a.cfg, root)
+	rep, err := check.Run(a.env.FS, a.cfg, root, a.base)
 	if err != nil {
 		return a.fail(err, "")
 	}

@@ -228,3 +228,16 @@ func TestWatchStopsCleanlyWhenContextEnds(t *testing.T) {
 		t.Fatalf("code=%d out=%q err=%q", code, o.String(), e.String())
 	}
 }
+
+func TestCheckReadsConfiguredListOutsideTheScanRoot(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{
+		".sokrat.toml":      "files = [\"lists/a.tex\"]\n",
+		"lists/a.tex":       sorted,
+		"chapters/main.tex": "\\ac{eu} \\ac{zoll} \\ac{aerzte}",
+	})
+	// Started inside chapters/, the list lives one level up and is only named in the config.
+	if code, out, errOut := run(t, filepath.Join(dir, "chapters"), nil, "check"); code != ExitOK {
+		t.Fatalf("code=%d out=%q err=%q", code, out, errOut)
+	}
+}

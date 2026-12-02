@@ -10,6 +10,9 @@
   entry: sokrat sort --check
   language: golang
   files: \.tex$
+  # Without file names sokrat finds the lists itself, so a .tex file without
+  # an acronym environment never makes the hook fail.
+  pass_filenames: false
 - id: sokrat-check
   name: sokrat check
   description: Fail on unused, undefined or duplicate acronyms.

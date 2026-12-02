@@ -38,9 +38,10 @@ func (r *Report) Clean() bool {
 	return len(r.Unused)+len(r.Undefined)+len(r.Duplicate) == 0
 }
 
-// Run scans root according to cfg.
-func Run(fsys fsx.FS, cfg *config.Config, root string) (*Report, error) {
-	paths, err := Discover(fsys, cfg, root)
+// Run scans root according to cfg. The files named in cfg.Files are read even
+// when they lie outside root; relative names refer to base.
+func Run(fsys fsx.FS, cfg *config.Config, root, base string) (*Report, error) {
+	found, err := Discover(fsys, cfg, root)
 	if err != nil {
 		return nil, err
 	}
@@ -49,10 +50,7 @@ func Run(fsys fsx.FS, cfg *config.Config, root string) (*Report, error) {
 	if err != nil {
 		return nil, err
 	}
-	explicit := make(map[string]bool, len(cfg.Files))
-	for _, f := range cfg.Files {
-		explicit[filepath.ToSlash(filepath.Clean(f))] = true
-	}
+	sources := collect(root, base, cfg.Files, found)
 
 	rep := &Report{}
 	type def struct {
@@ -65,13 +63,14 @@ func Run(fsys fsx.FS, cfg *config.Config, root string) (*Report, error) {
 		usage.Use
 		Path string
 	}
-	for _, rel := range paths {
-		data, err := fsys.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
+	for _, src := range sources {
+		rel := src.rel
+		data, err := fsys.ReadFile(src.abs)
 		if err != nil {
 			return nil, err
 		}
-		src := string(data)
-		doc, perr := parser.Parse(src)
+		text := string(data)
+		doc, perr := parser.Parse(text)
 		switch {
 		case perr == nil:
 			for _, e := range doc.Entries {
@@ -83,7 +82,7 @@ func Run(fsys fsx.FS, cfg *config.Config, root string) (*Report, error) {
 				defs[e.Key] = def{rel, e.Line}
 				order = append(order, e.Key)
 			}
-		case errors.Is(perr, acronym.ErrNoEnvironment) && !explicit[rel]:
+		case errors.Is(perr, acronym.ErrNoEnvironment) && !src.explicit:
 		default:
 			var pe *acronym.ParseError
 			if errors.As(perr, &pe) {
@@ -91,7 +90,7 @@ func Run(fsys fsx.FS, cfg *config.Config, root string) (*Report, error) {
 			}
 			return nil, &FileError{Path: rel, Detail: perr.Error()}
 		}
-		for _, u := range scanner.Scan(src) {
+		for _, u := range scanner.Scan(text) {
 			uses = append(uses, struct {
 				usage.Use
 				Path string
@@ -161,4 +160,44 @@ func sortFindings(f []Finding) {
 		}
 		return f[i].Line < f[j].Line
 	})
+}
+
+type source struct {
+	// rel is the slash path shown in reports, relative to the root when possible.
+	rel      string
+	abs      string
+	explicit bool
+}
+
+// collect merges the scanned files with the explicitly configured ones.
+func collect(root, base string, files, found []string) []source {
+	abs := func(dir, p string) string {
+		if filepath.IsAbs(p) {
+			return filepath.Clean(p)
+		}
+		return filepath.Join(dir, p)
+	}
+	named := map[string]bool{}
+	for _, f := range files {
+		named[abs(base, f)] = true
+	}
+	var out []source
+	seen := map[string]bool{}
+	for _, rel := range found {
+		a := filepath.Join(root, filepath.FromSlash(rel))
+		seen[a] = true
+		out = append(out, source{rel: rel, abs: a, explicit: named[a]})
+	}
+	for _, f := range files {
+		a := abs(base, f)
+		if seen[a] {
+			continue
+		}
+		rel := a
+		if r, err := filepath.Rel(root, a); err == nil {
+			rel = r
+		}
+		out = append(out, source{rel: filepath.ToSlash(rel), abs: a, explicit: true})
+	}
+	return out
 }

@@ -115,3 +115,120 @@ func FuzzParse(f *testing.F) {
 		}
 	})
 }
+
+func TestParseEntryTable(t *testing.T) {
+	t.Parallel()
+	cases := []struct {
+		name, body            string
+		key, short, long      string
+		hasShort              bool
+		trailing, wantCommand string
+	}{
+		{"no short form", `\acro{eu}{European Union}`, "eu", "eu", "European Union", false, "", "acro"},
+		{"nested braces", `\acro{x}[X]{A {B {C}} D}`, "x", "X", "A {B {C}} D", true, "", "acro"},
+		{"escaped braces", `\acro{x}[X]{50\% \{sic\} done}`, "x", "X", `50\% \{sic\} done`, true, "", "acro"},
+		{"percent in long form", `\acro{x}[X]{100\% sure}`, "x", "X", `100\% sure`, true, "", "acro"},
+		{"trailing comment", `\acro{x}[X]{Ex} % note`, "x", "X", "Ex", true, "% note", "acro"},
+		{"whitespace between groups", "\\acro{x} [X]\n\t{Ex}", "x", "X", "Ex", true, "", "acro"},
+		{"newacro", `\newacro{x}[X]{Ex}`, "x", "X", "Ex", true, "", "newacro"},
+		{"acrodef", `\acrodef{x}[X]{Ex}`, "x", "X", "Ex", true, "", "acrodef"},
+		{"bracket inside short", `\acro{x}[X[1]]{Ex}`, "x", "X[1]", "Ex", true, "", "acro"},
+		{"spaces around key are trimmed", `\acro{ x }[X]{Ex}`, "x", "X", "Ex", true, "", "acro"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			t.Parallel()
+			doc, err := parser().Parse("\\begin{acronym}\n" + c.body + "\n\\end{acronym}\n")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(doc.Entries) != 1 {
+				t.Fatalf("entries: %+v", doc.Entries)
+			}
+			e := doc.Entries[0]
+			if e.Key != c.key || e.Short != c.short || e.Long != c.long || e.HasShort != c.hasShort || e.Trailing != c.trailing || e.Command != c.wantCommand {
+				t.Fatalf("entry: %+v", e)
+			}
+		})
+	}
+}
+
+func TestRenderTable(t *testing.T) {
+	t.Parallel()
+	src := "\\begin{acronym}[X]\n\\newacro{x}[X]{Ex}\n\\acrodef{y}{Why}\n\\end{acronym}\n"
+	doc, err := parser().Parse(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name   string
+		layout Layout
+		want   string
+	}{
+		{
+			"keeps each entry's own command",
+			Layout{Indent: "\t"},
+			"\\begin{acronym}[X]\n\t\\newacro{x}[X]{Ex}\n\t\\acrodef{y}{Why}\n\\end{acronym}\n",
+		},
+		{
+			"one command for all",
+			Layout{Indent: "  ", Command: "acro"},
+			"\\begin{acronym}[X]\n  \\acro{x}[X]{Ex}\n  \\acro{y}{Why}\n\\end{acronym}\n",
+		},
+		{
+			"crlf requested",
+			Layout{Indent: "\t", Command: "acro", Newline: "\r\n"},
+			"\\begin{acronym}[X]\r\n\t\\acro{x}[X]{Ex}\r\n\t\\acro{y}{Why}\r\n\\end{acronym}\r\n",
+		},
+	}
+	for _, c := range cases {
+		if got := Render(doc, c.layout); got != c.want {
+			t.Errorf("%s:\n got %q\nwant %q", c.name, got, c.want)
+		}
+	}
+}
+
+func TestParseKeepsTextAroundTheList(t *testing.T) {
+	t.Parallel()
+	src := "\\chapter*{A}\n% \\begin{acronym} in a comment\n\\begin{acronym}\n\\acro{a}[A]{Ay}\n\\end{acronym}\n\\clearpage\n"
+	doc, err := parser().Parse(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := Render(doc, Layout{Indent: "", Command: "acro", WidthLongest: true}); got != "\\chapter*{A}\n% \\begin{acronym} in a comment\n\\begin{acronym}[A]\n\\acro{a}[A]{Ay}\n\\end{acronym}\n\\clearpage\n" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestParseIgnoresCommentedEnd(t *testing.T) {
+	t.Parallel()
+	src := "\\begin{acronym}\n\\acro{a}[A]{Ay}\n% \\end{acronym}\n\\acro{b}[B]{Bee}\n\\end{acronym}\n"
+	doc, err := parser().Parse(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Entries) != 2 || doc.Entries[1].Leading[0] != `% \end{acronym}` {
+		t.Fatalf("entries: %+v", doc.Entries)
+	}
+}
+
+func TestParseErrorMentionsLine(t *testing.T) {
+	t.Parallel()
+	_, err := parser().Parse("\\begin{acronym}\n\\acro{a}[A]{Ay}\nbad\n\\end{acronym}\n")
+	var pe *ParseError
+	if !errors.As(err, &pe) || pe.Line != 3 || !strings.Contains(pe.Error(), "line 3") {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestRenderEmptyListKeepsOptions(t *testing.T) {
+	t.Parallel()
+	doc, err := parser().Parse("\\begin{acronym}[X]\\itemsep0pt\n\\end{acronym}\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Nothing to measure: the width bracket is dropped, the other options stay.
+	if got := Render(doc, Layout{WidthLongest: true}); got != "\\begin{acronym}\\itemsep0pt\n\\end{acronym}\n" {
+		t.Fatalf("got %q", got)
+	}
+}

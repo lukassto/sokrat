@@ -73,3 +73,93 @@ func TestDottedConfigNameWinsInOneDirectory(t *testing.T) {
 		t.Fatalf("lang=%v err=%v", c.Language, err)
 	}
 }
+
+func load(t *testing.T, toml string) (*Config, error) {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "c.toml")
+	if err := os.WriteFile(p, []byte(toml), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, _, err := Load(fsx.OS{}, filepath.Dir(p), p)
+	return c, err
+}
+
+func TestListsAreReplacedAndTablesMerged(t *testing.T) {
+	t.Parallel()
+	c, err := load(t, "usage_commands = [\"ac\"]\nscan = { include = [\"x/*.tex\"] }\n[sort.fold]\n\"å\" = \"a\"\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.UsageCommands) != 1 || c.Scan.Include[0] != "x/*.tex" {
+		t.Fatalf("lists must be replaced: %+v", c)
+	}
+	// Excluded globs of the default stay when only include is overridden.
+	if len(c.Scan.Exclude) == 0 {
+		t.Fatal("untouched keys of a table must keep their defaults")
+	}
+	if c.Sort.Fold["å"] != "a" || c.Sort.Fold["ß"] != "ss" {
+		t.Fatalf("fold must merge: %v", c.Sort.Fold)
+	}
+}
+
+func TestInvalidValues(t *testing.T) {
+	t.Parallel()
+	cases := map[string]string{
+		"bad duration":          "[watch]\ndelay = \"soon\"\n",
+		"negative delay":        "[watch]\ndelay = \"-1s\"\n",
+		"zero poll":             "[watch]\npoll_interval = \"0s\"\n",
+		"http api":              "[update]\napi_url = \"http://example.com\"\n",
+		"http download":         "[update]\ndownload_url = \"http://example.com\"\n",
+		"ftp":                   "[update]\napi_url = \"ftp://example.com\"\n",
+		"empty repo":            "[update]\nrepo = \"\"\n",
+		"empty binary":          "[update]\nbinary = \"\"\n",
+		"empty template":        "[update]\nasset_template = \"\"\n",
+		"empty checksums":       "[update]\nchecksums = \"\"\n",
+		"empty environment":     "environment = \"\"\n",
+		"no definition command": "definition_commands = []\n",
+		"empty written command": "[format]\ndefinition_command = \"\"\n",
+		"empty config files":    "config_files = []\n",
+		"bad package":           "package = \"acro\"\n",
+		"bad width":             "[format]\nwidth = \"wide\"\n",
+		"bad newline":           "[format]\nnewline = \"cr\"\n",
+		"wrong type":            "files = \"a.tex\"\n",
+	}
+	for name, toml := range cases {
+		if _, err := load(t, toml); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+}
+
+func TestLoopbackHTTPIsAccepted(t *testing.T) {
+	t.Parallel()
+	for _, u := range []string{"http://127.0.0.1:8080", "http://localhost:1", "http://[::1]:9", "https://example.com"} {
+		if _, err := load(t, "[update]\napi_url = \""+u+"\"\ndownload_url = \""+u+"\"\n"); err != nil {
+			t.Errorf("%s: %v", u, err)
+		}
+	}
+}
+
+func TestLoadMissingExplicitFile(t *testing.T) {
+	t.Parallel()
+	if _, _, err := Load(fsx.OS{}, t.TempDir(), filepath.Join(t.TempDir(), "none.toml")); err == nil {
+		t.Fatal("an explicit file that does not exist must fail")
+	}
+}
+
+func TestLoadWithoutProjectFileUsesDefaults(t *testing.T) {
+	t.Parallel()
+	c, found, err := Load(fsx.OS{}, t.TempDir(), "")
+	if err != nil || found != "" || c.Language != "auto" {
+		t.Fatalf("found=%q cfg=%+v err=%v", found, c, err)
+	}
+}
+
+func TestDefaultsTOMLIsACopy(t *testing.T) {
+	t.Parallel()
+	a := DefaultsTOML()
+	a[0] = '!'
+	if DefaultsTOML()[0] == '!' {
+		t.Fatal("DefaultsTOML must return a copy")
+	}
+}

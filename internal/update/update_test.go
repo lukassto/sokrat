@@ -123,3 +123,114 @@ func TestApplyWithoutArchiveForPlatform(t *testing.T) {
 		t.Fatalf("got %v", err)
 	}
 }
+
+func serve(t *testing.T, routes map[string]func(http.ResponseWriter)) (*httptest.Server, config.Update) {
+	t.Helper()
+	cfg, err := config.Defaults()
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	for path, h := range routes {
+		mux.HandleFunc(path, func(w http.ResponseWriter, _ *http.Request) { h(w) })
+	}
+	srv := httptest.NewServer(mux)
+	t.Cleanup(srv.Close)
+	u := cfg.Update
+	u.APIURL, u.DownloadURL = srv.URL, srv.URL
+	return srv, u
+}
+
+func latestPath() string {
+	return "/repos/lukassto/latex-acronym-automatic-sorter-test/releases/latest"
+}
+
+func TestCheckFailures(t *testing.T) {
+	t.Parallel()
+	cases := map[string]func(http.ResponseWriter){
+		"http 404":     func(w http.ResponseWriter) { http.Error(w, "nope", http.StatusNotFound) },
+		"http 500":     func(w http.ResponseWriter) { http.Error(w, "boom", http.StatusInternalServerError) },
+		"bad json":     func(w http.ResponseWriter) { _, _ = w.Write([]byte("{not json")) },
+		"not semver":   func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{"tag_name":"nightly"}`)) },
+		"empty tag":    func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{}`)) },
+		"four numbers": func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{"tag_name":"v1.2.3.4"}`)) },
+	}
+	for name, h := range cases {
+		srv, cfg := serve(t, map[string]func(http.ResponseWriter){latestPath(): h})
+		if _, err := updater(srv, cfg, "1.0.0", "").Check(); err == nil {
+			t.Errorf("%s: expected an error", name)
+		}
+	}
+}
+
+func TestApplyFailures(t *testing.T) {
+	t.Parallel()
+	base := "/lukassto/latex-acronym-automatic-sorter-test/releases/download/v1.2.0/"
+	name := "sokrat_1.2.0_linux_amd64.tar.gz"
+	good := archive(t, "sokrat", "NEW")
+	sum := sha256.Sum256(good)
+	sums := hex.EncodeToString(sum[:]) + "  " + name + "\n"
+	noBinary := archive(t, "README", "x")
+	noBinarySum := sha256.Sum256(noBinary)
+	huge := bytes.Repeat([]byte("a"), maxDownload+10)
+	cases := map[string]map[string]func(http.ResponseWriter){
+		"checksums missing": {},
+		"archive missing":   {base + "checksums.txt": func(w http.ResponseWriter) { _, _ = w.Write([]byte(sums)) }},
+		"archive is not gzip": {
+			base + "checksums.txt": func(w http.ResponseWriter) {
+				s := sha256.Sum256([]byte("junk"))
+				_, _ = w.Write([]byte(hex.EncodeToString(s[:]) + "  " + name + "\n"))
+			},
+			base + name: func(w http.ResponseWriter) { _, _ = w.Write([]byte("junk")) },
+		},
+		"archive without the binary": {
+			base + "checksums.txt": func(w http.ResponseWriter) {
+				_, _ = w.Write([]byte(hex.EncodeToString(noBinarySum[:]) + "  " + name + "\n"))
+			},
+			base + name: func(w http.ResponseWriter) { _, _ = w.Write(noBinary) },
+		},
+		"oversized download": {
+			base + "checksums.txt": func(w http.ResponseWriter) { _, _ = w.Write([]byte(sums)) },
+			base + name:            func(w http.ResponseWriter) { _, _ = w.Write(huge) },
+		},
+	}
+	for label, routes := range cases {
+		srv, cfg := serve(t, routes)
+		exe := filepath.Join(t.TempDir(), "sokrat")
+		if err := os.WriteFile(exe, []byte("OLD"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		u := updater(srv, cfg, "1.0.0", exe)
+		if err := u.Apply(Status{Current: "1.0.0", Latest: "1.2.0", Newer: true}); err == nil {
+			t.Errorf("%s: expected an error", label)
+		}
+		if b, _ := os.ReadFile(exe); string(b) != "OLD" {
+			t.Errorf("%s: binary was changed: %q", label, b)
+		}
+	}
+}
+
+func TestChecksumLineMustMatchTheArchiveName(t *testing.T) {
+	t.Parallel()
+	base := "/lukassto/latex-acronym-automatic-sorter-test/releases/download/v1.2.0/"
+	srv, cfg := serve(t, map[string]func(http.ResponseWriter){
+		base + "checksums.txt": func(w http.ResponseWriter) {
+			_, _ = w.Write([]byte("abc  sokrat_1.2.0_linux_amd64.tar.gz.sig\n\nmalformed line\n"))
+		},
+	})
+	err := updater(srv, cfg, "1.0.0", filepath.Join(t.TempDir(), "x")).Apply(Status{Latest: "1.2.0"})
+	if !errors.Is(err, ErrNoAsset) {
+		t.Fatalf("got %v", err)
+	}
+}
+
+func TestCheckPrereleaseTagWithoutV(t *testing.T) {
+	t.Parallel()
+	srv, cfg := serve(t, map[string]func(http.ResponseWriter){
+		latestPath(): func(w http.ResponseWriter) { _, _ = w.Write([]byte(`{"tag_name":"2.0.0"}`)) },
+	})
+	st, err := updater(srv, cfg, "v1.9.9", "").Check()
+	if err != nil || !st.Newer || st.Latest != "2.0.0" {
+		t.Fatalf("st=%+v err=%v", st, err)
+	}
+}

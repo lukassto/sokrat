@@ -148,3 +148,127 @@ func TestOwnWriteDoesNotTriggerAgainAndBrokenFileIsReported(t *testing.T) {
 		t.Fatalf("events %v", got)
 	}
 }
+
+func runFiles(t *testing.T, files []string, svc *lists.Service, maxTicks int, onTick func(int)) []Event {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	clock := &fakeClock{now: time.Unix(0, 0), maxTicks: maxTicks, cancel: cancel, onTick: onTick}
+	var events []Event
+	err := Run(ctx, fsx.OS{}, svc, clock, files, Options{Delay: 5 * time.Second, Poll: time.Second},
+		func(e Event) { events = append(events, e) })
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("Run returned %v", err)
+	}
+	return events
+}
+
+func count(ev []Event, k Kind) int {
+	n := 0
+	for _, e := range ev {
+		if e.Kind == k {
+			n++
+		}
+	}
+	return n
+}
+
+func TestUntouchedFileProducesOnlyStarted(t *testing.T) {
+	t.Parallel()
+	p, svc := setup(t)
+	ev := runFiles(t, []string{p}, svc, 20, nil)
+	if got := kinds(ev); len(got) != 1 || got[0] != Started || ev[0].Count != 1 {
+		t.Fatalf("events %v", got)
+	}
+}
+
+func TestAlreadySortedChangeIsReportedUnchanged(t *testing.T) {
+	t.Parallel()
+	p, svc := setup(t)
+	ev := runFiles(t, []string{p}, svc, 12, func(tick int) {
+		if tick == 2 {
+			edit(t, p, ordered, tick) // same content, new mtime
+		}
+	})
+	if count(ev, Changed) != 1 || count(ev, Unchanged) != 1 || count(ev, Sorted) != 0 {
+		t.Fatalf("events %v", kinds(ev))
+	}
+}
+
+func TestTwoFilesAreIndependent(t *testing.T) {
+	t.Parallel()
+	p1, svc := setup(t)
+	p2 := filepath.Join(t.TempDir(), "b.tex")
+	if err := os.WriteFile(p2, []byte(ordered), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ev := runFiles(t, []string{p1, p2}, svc, 14, func(tick int) {
+		if tick == 2 {
+			edit(t, p1, unsorted, tick)
+		}
+	})
+	sortedPaths := map[string]bool{}
+	for _, e := range ev {
+		if e.Kind == Sorted {
+			sortedPaths[e.Path] = true
+		}
+	}
+	if len(sortedPaths) != 1 || !sortedPaths[p1] {
+		t.Fatalf("only the edited file may be sorted: %v", sortedPaths)
+	}
+	if b, _ := os.ReadFile(p2); string(b) != ordered {
+		t.Fatal("the untouched file was rewritten")
+	}
+}
+
+func TestRemovedAndRecreatedFileIsPickedUpAgain(t *testing.T) {
+	t.Parallel()
+	p, svc := setup(t)
+	ev := runFiles(t, []string{p}, svc, 25, func(tick int) {
+		switch tick {
+		case 2:
+			if err := os.Remove(p); err != nil {
+				t.Fatal(err)
+			}
+		case 6:
+			edit(t, p, unsorted, tick)
+		}
+	})
+	if count(ev, Sorted) != 1 {
+		t.Fatalf("events %v", kinds(ev))
+	}
+	if b, _ := os.ReadFile(p); string(b) != ordered {
+		t.Fatalf("file:\n%s", b)
+	}
+}
+
+func TestMissingFileAtStartIsWatchedWhenItAppears(t *testing.T) {
+	t.Parallel()
+	p, svc := setup(t)
+	if err := os.Remove(p); err != nil {
+		t.Fatal(err)
+	}
+	ev := runFiles(t, []string{p}, svc, 15, func(tick int) {
+		if tick == 3 {
+			edit(t, p, unsorted, tick)
+		}
+	})
+	if count(ev, Sorted) != 1 {
+		t.Fatalf("events %v", kinds(ev))
+	}
+}
+
+func TestRealClockSleepStopsOnCancel(t *testing.T) {
+	t.Parallel()
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := (RealClock{}).Sleep(ctx, time.Hour); !errors.Is(err, context.Canceled) {
+		t.Fatalf("got %v", err)
+	}
+	if err := (RealClock{}).Sleep(context.Background(), time.Millisecond); err != nil {
+		t.Fatal(err)
+	}
+	if (RealClock{}).Now().IsZero() {
+		t.Fatal("Now is zero")
+	}
+}

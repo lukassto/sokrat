@@ -32,3 +32,39 @@ func TestScanReportsLines(t *testing.T) {
 		t.Fatalf("got %+v", u)
 	}
 }
+
+func FuzzScanNeverPanics(f *testing.F) {
+	f.Add("\\ac{eu} % \\ac{x}\n\\acs*[opt]{a,b}")
+	f.Add("\\ac{")
+	f.Add("%\\")
+	s, err := New([]string{"ac", "acs", "acl"})
+	if err != nil {
+		f.Fatal(err)
+	}
+	f.Fuzz(func(t *testing.T, src string) {
+		for _, u := range s.Scan(src) {
+			if u.Key == "" || u.Line < 1 {
+				t.Fatalf("bad use %+v", u)
+			}
+		}
+	})
+}
+
+func TestNewQuotesCommandNames(t *testing.T) {
+	t.Parallel()
+	s, err := New([]string{"a.c"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Scan(`\axc{k} \a.c{k}`); len(got) != 1 {
+		t.Fatalf("regex metacharacters in a command name must be literal: %+v", got)
+	}
+}
+
+func TestPrefixCommandsDoNotShadowEachOther(t *testing.T) {
+	t.Parallel()
+	s, _ := New([]string{"ac", "acs", "acsp"})
+	if got := s.Scan(`\acsp{x} \acs{y} \ac{z}`); len(got) != 3 {
+		t.Fatalf("got %+v", got)
+	}
+}

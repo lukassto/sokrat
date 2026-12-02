@@ -53,6 +53,7 @@ err.bad_lang: "unbekannte Sprache: {lang}"
 
 sort.done: "{path}: {count} Einträge sortiert"
 sort.unchanged: "{path}: bereits sortiert ({count} Einträge)"
+sort.newline_only: "nur die Zeilenenden würden sich ändern (siehe format.newline)"
 sort.unsorted: "{path}: nicht sortiert"
 
 add.done: "{path}: \"{key}\" ({short}) hinzugefügt, {count} Einträge"

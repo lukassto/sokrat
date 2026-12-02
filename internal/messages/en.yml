@@ -54,6 +54,7 @@ err.bad_lang: "unknown language: {lang}"
 
 sort.done: "{path}: sorted {count} entries"
 sort.unchanged: "{path}: already sorted ({count} entries)"
+sort.newline_only: "only the line endings would change (see format.newline)"
 sort.unsorted: "{path}: not sorted"
 
 add.done: "{path}: added \"{key}\" ({short}), {count} entries"

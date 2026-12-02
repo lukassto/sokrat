@@ -231,7 +231,12 @@ func (a *app) sort(files []string, checkOnly, showDiff bool) int {
 			code = ExitFindings
 			fmt.Fprintln(a.env.Stdout, a.msg.Text("sort.unsorted", "path", a.rel(p)))
 			if showDiff {
-				fmt.Fprint(a.env.Stdout, diff.Lines(a.rel(p), res.Before, res.After))
+				if d := diff.Lines(a.rel(p), res.Before, res.After); d != "" {
+					fmt.Fprint(a.env.Stdout, d)
+				} else {
+					// Only the line endings differ, a line diff has nothing to show.
+					fmt.Fprintln(a.env.Stdout, a.msg.Text("sort.newline_only"))
+				}
 			}
 		default:
 			if err := svc.Write(res); err != nil {

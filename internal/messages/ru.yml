@@ -53,6 +53,7 @@ err.bad_lang: "неизвестный язык: {lang}"
 
 sort.done: "{path}: отсортировано записей: {count}"
 sort.unchanged: "{path}: уже отсортирован (записей: {count})"
+sort.newline_only: "изменились бы только концы строк (см. format.newline)"
 sort.unsorted: "{path}: не отсортирован"
 
 add.done: "{path}: добавлено \"{key}\" ({short}), записей: {count}"

@@ -428,3 +428,13 @@ func mustHave(t *testing.T, got string, wants ...string) {
 		}
 	}
 }
+
+func TestSortDiffExplainsLineEndingOnlyChange(t *testing.T) {
+	t.Parallel()
+	crlf := strings.ReplaceAll(sorted, "\n", "\r\n")
+	dir := project(t, map[string]string{"abbr.tex": crlf, ".sokrat.toml": "[format]\nnewline = \"lf\"\n"})
+	code, out, _ := run(t, dir, nil, "sort", "--diff", "abbr.tex")
+	if code != ExitFindings || !strings.Contains(out, "only the line endings would change") {
+		t.Fatalf("code=%d out=%q", code, out)
+	}
+}

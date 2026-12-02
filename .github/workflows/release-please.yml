@@ -10,6 +10,7 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     permissions:
+      actions: write
       contents: write
       pull-requests: write
     outputs:
@@ -19,12 +20,22 @@ jobs:
       - id: rp
         uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         with:
-          # Pull requests created with the default token do not trigger CI, so the
-          # required gate would never run on the release PR. A fine-grained token
-          # in RELEASE_PLEASE_TOKEN fixes that, see CONTRIBUTING.md.
+          # An optional fine-grained token in RELEASE_PLEASE_TOKEN makes the release
+          # PR trigger every workflow itself, see CONTRIBUTING.md. Without it the
+          # step below dispatches CI.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      # Pull requests opened with GITHUB_TOKEN start no CI, so the required `gate`
+      # check would never appear on the release PR. workflow_dispatch is the one
+      # event that GITHUB_TOKEN may trigger, and a run on the release branch
+      # reports its checks on the PR head commit. No personal access token needed.
+      - name: Run CI on the release pull request
+        if: ${{ steps.rp.outputs.pr != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ fromJSON(steps.rp.outputs.pr).headBranchName }}
+        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
 
   # Events created with GITHUB_TOKEN do not trigger other workflows, so the
   # binaries are built here, right after release-please cut the release.

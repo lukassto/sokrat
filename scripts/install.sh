@@ -460,7 +460,7 @@ attestation_check() {
     } >&2
     exit 7
   fi
-  set -- attestation verify "$ARCHIVE_PATH" --repo "$REPO" --source-ref "refs/tags/v$VERSION" --deny-self-hosted-runners
+  set -- attestation verify "$ARCHIVE_PATH" --repo "$REPO" --signer-workflow "$REPO/.github/workflows/release-please.yml" --deny-self-hosted-runners
   if [ -n "$FROM_DIR" ] && [ -f "$FROM_DIR/attestation.jsonl" ]; then
     set -- "$@" --bundle "$FROM_DIR/attestation.jsonl"
     [ -f "$FROM_DIR/trusted_root.jsonl" ] && set -- "$@" --custom-trusted-root "$FROM_DIR/trusted_root.jsonl"

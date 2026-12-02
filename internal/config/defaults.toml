@@ -98,7 +98,8 @@ checksums = "checksums.txt"
 attestation_tool = "gh"
 attestation_args = [
   "attestation", "verify", "{file}", "--repo", "{repo}",
-  "--source-ref", "refs/tags/v{version}", "--deny-self-hosted-runners",
+  "--signer-workflow", "{repo}/.github/workflows/release-please.yml",
+  "--deny-self-hosted-runners",
 ]
 # true: refuse to update when the tool is missing. false: warn and continue
 # with the checksum check only.

@@ -1,6 +1,6 @@
 GO_TOOL := go tool -modfile=tools/go.mod
 BINARY := sokrat
-MODULE := github.com/lukassto/latex-acronym-automatic-sorter-test
+MODULE := github.com/lukassto/sokrat
 UNIT_PACKAGES := $(shell go list ./... | grep -v /tests/e2e)
 
 .PHONY: check test lint fmt vuln build install-script-test e2e llms llms-check

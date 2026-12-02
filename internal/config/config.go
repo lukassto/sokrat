@@ -15,7 +15,7 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
+	"github.com/lukassto/sokrat/internal/fsx"
 )
 
 //go:embed defaults.toml

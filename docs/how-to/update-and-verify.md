@@ -13,7 +13,7 @@ There are three ways to get the binary. They differ in what they verify.
 Download the script from a release, read it, then run it. Nothing is piped into a shell.
 
 ```sh
-curl -fsSLO https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases/latest/download/install.sh
+curl -fsSLO https://github.com/lukassto/sokrat/releases/latest/download/install.sh
 less install.sh
 sh install.sh
 ```
@@ -50,7 +50,7 @@ Use `install.sh` the first time. Use `sokrat update` for the routine upgrade. Wi
 A checksum shows that the archive matches `checksums.txt` from the same server. The attestation shows that the archive was built by this repository's release workflow from the tagged commit. The installer runs the check for you. By hand:
 
 ```sh
-gh attestation verify sokrat_0.1.0_linux_amd64.tar.gz --repo lukassto/latex-acronym-automatic-sorter-test
+gh attestation verify sokrat_0.1.0_linux_amd64.tar.gz --repo lukassto/sokrat
 ```
 
 ## Where does the update look?

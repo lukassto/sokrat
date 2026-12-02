@@ -20,5 +20,5 @@ Releases carry a `checksums.txt` and a build provenance attestation. The install
 
 ```sh
 sha256sum --check --ignore-missing checksums.txt
-gh attestation verify sokrat_<version>_<os>_<arch>.tar.gz --repo lukassto/latex-acronym-automatic-sorter-test
+gh attestation verify sokrat_<version>_<os>_<arch>.tar.gz --repo lukassto/sokrat
 ```

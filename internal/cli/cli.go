@@ -15,18 +15,18 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/acronym"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/check"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/diff"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/doctor"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/lists"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/messages"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/prompt"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/update"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/version"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/watch"
+	"github.com/lukassto/sokrat/internal/acronym"
+	"github.com/lukassto/sokrat/internal/check"
+	"github.com/lukassto/sokrat/internal/config"
+	"github.com/lukassto/sokrat/internal/diff"
+	"github.com/lukassto/sokrat/internal/doctor"
+	"github.com/lukassto/sokrat/internal/fsx"
+	"github.com/lukassto/sokrat/internal/lists"
+	"github.com/lukassto/sokrat/internal/messages"
+	"github.com/lukassto/sokrat/internal/prompt"
+	"github.com/lukassto/sokrat/internal/update"
+	"github.com/lukassto/sokrat/internal/version"
+	"github.com/lukassto/sokrat/internal/watch"
 )
 
 // Exit codes, documented in docs/reference/exit-codes.md.

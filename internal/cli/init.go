@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/initproj"
+	"github.com/lukassto/sokrat/internal/initproj"
 )
 
 // initProject sets the project in the working directory up. The list file comes from

@@ -3,8 +3,8 @@ package collate
 import (
 	"testing"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/acronym"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
+	"github.com/lukassto/sokrat/internal/acronym"
+	"github.com/lukassto/sokrat/internal/config"
 )
 
 func order(t *testing.T, o Options, shorts ...string) []string {

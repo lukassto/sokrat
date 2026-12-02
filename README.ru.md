@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lukassto/latex-acronym-automatic-sorter-test/actions/workflows/ci.yml"><img src="https://github.com/lukassto/latex-acronym-automatic-sorter-test/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <a href="https://github.com/lukassto/sokrat/actions/workflows/ci.yml"><img src="https://github.com/lukassto/sokrat/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0F766E" alt="License: Apache-2.0"></a>
-  <a href="https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases"><img src="https://img.shields.io/github/v/release/lukassto/latex-acronym-automatic-sorter-test?include_prereleases&color=868DA6" alt="release"></a>
+  <a href="https://github.com/lukassto/sokrat/releases"><img src="https://img.shields.io/github/v/release/lukassto/sokrat?include_prereleases&color=868DA6" alt="release"></a>
 </p>
 
 sokrat поддерживает порядок в списке сокращений LaTeX-документа. Он сортирует записи `\acro` пакета `acronym`, задаёт ширину в аргументе окружения, добавляет новые записи на нужное место и проверяет весь проект: какие сокращения определены, но не используются, и какие используются, но не определены. Это один статический бинарный файл без среды выполнения, а все правила берутся из файла конфигурации.
@@ -39,14 +39,14 @@ sokrat поддерживает порядок в списке сокращен�
 Скачайте скрипт, прочитайте его, затем запустите. Ничего не передаётся в оболочку по конвейеру.
 
 ```sh
-curl -fsSLO https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases/latest/download/install.sh
+curl -fsSLO https://github.com/lukassto/sokrat/releases/latest/download/install.sh
 less install.sh
 sh install.sh
 ```
 
 Скрипт проверяет SHA-256 и подписанное происхождение сборки (нужен GitHub CLI `gh`), устанавливает один файл, `~/.local/bin/sokrat`, и больше ничего не меняет. Он не использует `sudo` и не правит файлы оболочки.
 
-Через Go: `go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/sokrat@latest`.
+Через Go: `go install github.com/lukassto/sokrat/cmd/sokrat@latest`.
 
 ## Быстрый старт
 
@@ -127,7 +127,7 @@ delay = "30s"
 
 ## Происхождение
 
-sokrat начинался как небольшой скрипт на Python, `sortAbbreviation.py`. История этого скрипта входит в этот репозиторий.
+sokrat начинался как небольшой скрипт на Python, `sortAbbreviation.py`, в репозитории `latex-acronym-automatic-sorter`. Это тот же репозиторий под новым именем, поэтому история скрипта входит в него, а старый адрес перенаправляет сюда.
 
 ## Лицензия
 

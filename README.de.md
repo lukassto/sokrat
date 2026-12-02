@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lukassto/latex-acronym-automatic-sorter-test/actions/workflows/ci.yml"><img src="https://github.com/lukassto/latex-acronym-automatic-sorter-test/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <a href="https://github.com/lukassto/sokrat/actions/workflows/ci.yml"><img src="https://github.com/lukassto/sokrat/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0F766E" alt="License: Apache-2.0"></a>
-  <a href="https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases"><img src="https://img.shields.io/github/v/release/lukassto/latex-acronym-automatic-sorter-test?include_prereleases&color=868DA6" alt="release"></a>
+  <a href="https://github.com/lukassto/sokrat/releases"><img src="https://img.shields.io/github/v/release/lukassto/sokrat?include_prereleases&color=868DA6" alt="release"></a>
 </p>
 
 sokrat hält das Abkürzungsverzeichnis einer LaTeX-Arbeit in Ordnung. Es sortiert die `\acro`-Einträge des Pakets `acronym`, setzt das Breitenargument der Umgebung, fügt neue Einträge an der richtigen Stelle ein und prüft das ganze Projekt auf Abkürzungen, die definiert aber nie benutzt oder benutzt aber nie definiert sind. Es ist eine einzelne statische Binary ohne Laufzeitumgebung, und jede Regel kommt aus einer Konfigurationsdatei.
@@ -39,14 +39,14 @@ Die Liste wird nach der Kurzform sortiert, ohne Beachtung der Groß- und Kleinsc
 Skript herunterladen, lesen, dann ausführen. Nichts wird in eine Shell gepipet.
 
 ```sh
-curl -fsSLO https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases/latest/download/install.sh
+curl -fsSLO https://github.com/lukassto/sokrat/releases/latest/download/install.sh
 less install.sh
 sh install.sh
 ```
 
 Das Skript prüft SHA-256 und die signierte Build-Herkunft des Archivs (dafür braucht es die GitHub CLI `gh`), installiert eine Datei, `~/.local/bin/sokrat`, und ändert sonst nichts. Es nutzt nie `sudo` und ändert keine Shell-Dateien.
 
-Mit Go: `go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/sokrat@latest`.
+Mit Go: `go install github.com/lukassto/sokrat/cmd/sokrat@latest`.
 
 ## Schnellstart
 
@@ -127,7 +127,7 @@ Unterstützung für `acro`- und `glossaries-extra`-Definitionen, ein Konverter z
 
 ## Herkunft
 
-sokrat begann als kleines Python-Skript, `sortAbbreviation.py`. Dessen Verlauf ist Teil dieses Repositorys.
+sokrat begann als kleines Python-Skript, `sortAbbreviation.py`, im Repository `latex-acronym-automatic-sorter`. Dieses Repository ist jenes unter neuem Namen, der Verlauf des Skripts ist also Teil davon, und die alte Adresse leitet hierher weiter.
 
 ## Lizenz
 

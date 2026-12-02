@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
+	"github.com/lukassto/sokrat/internal/fsx"
 )
 
 func TestDefaultsAreValid(t *testing.T) {

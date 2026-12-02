@@ -5,8 +5,8 @@ Thanks for helping. Small, focused changes are easiest to review.
 ## Set up
 
 ```sh
-git clone https://github.com/lukassto/latex-acronym-automatic-sorter-test
-cd latex-acronym-automatic-sorter-test
+git clone https://github.com/lukassto/sokrat
+cd sokrat
 pre-commit install
 make check
 ```

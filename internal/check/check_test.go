@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
+	"github.com/lukassto/sokrat/internal/config"
+	"github.com/lukassto/sokrat/internal/fsx"
 )
 
 const list = "\\begin{acronym}\n\t\\acro{eu}[EU]{European Union}\n\t\\acro{un}[UN]{United Nations}\n\\end{acronym}\n"

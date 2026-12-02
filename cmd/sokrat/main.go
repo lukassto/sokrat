@@ -12,12 +12,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/cli"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/prompt"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/update"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/watch"
+	"github.com/lukassto/sokrat/internal/cli"
+	"github.com/lukassto/sokrat/internal/config"
+	"github.com/lukassto/sokrat/internal/fsx"
+	"github.com/lukassto/sokrat/internal/prompt"
+	"github.com/lukassto/sokrat/internal/update"
+	"github.com/lukassto/sokrat/internal/watch"
 )
 
 // httpTimeout bounds every request of the update command.

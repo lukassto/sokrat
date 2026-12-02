@@ -61,7 +61,7 @@ The default `sort.fold` maps `ä` `ö` `ü` to `a` `o` `u`, `ß` to `ss`, `é` `
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `update.repo` | `"lukassto/latex-acronym-automatic-sorter-test"` | GitHub `owner/name` that publishes the releases. |
+| `update.repo` | `"lukassto/sokrat"` | GitHub `owner/name` that publishes the releases. |
 | `update.api_url` | `"https://api.github.com"` | API host. Must be https with a host and no user info. Plain http is accepted only when the host is exactly `127.0.0.1`, `localhost` or `::1`. |
 | `update.download_url` | `"https://github.com"` | Download host, same rule. |
 | `update.binary` | `"sokrat"` | Name of the file inside the archive. |

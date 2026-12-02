@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/acronym"
+	"github.com/lukassto/sokrat/internal/acronym"
 )
 
 // Collator builds sort keys. The zero value is not usable, use [New].

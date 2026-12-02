@@ -6,51 +6,51 @@ Two readers use these docs. If you are an agent that uses sokrat in a LaTeX proj
 
 ## For agents using sokrat
 
-- [Agent guide](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/agents/README.md): which command to run when, exit codes to rely on, how to read check output, safe flags.
-- [Exit codes](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/reference/exit-codes.md): the codes of every command.
-- [Command line](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/reference/cli.md): all commands and flags, including `sokrat init --file PATH` to set a project up.
+- [Agent guide](https://github.com/lukassto/sokrat/blob/main/docs/agents/README.md): which command to run when, exit codes to rely on, how to read check output, safe flags.
+- [Exit codes](https://github.com/lukassto/sokrat/blob/main/docs/reference/exit-codes.md): the codes of every command.
+- [Command line](https://github.com/lukassto/sokrat/blob/main/docs/reference/cli.md): all commands and flags, including `sokrat init --file PATH` to set a project up.
 
 ## Getting started
 
-- [README](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/README.md): what it does, install, quick start, comparison with other tools.
-- [Getting started](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/tutorials/getting-started.md): from an unsorted list to a CI check.
-- [Install script](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/scripts/install.sh): verifies SHA-256 and build provenance, installs one file.
+- [README](https://github.com/lukassto/sokrat/blob/main/README.md): what it does, install, quick start, comparison with other tools.
+- [Getting started](https://github.com/lukassto/sokrat/blob/main/docs/tutorials/getting-started.md): from an unsorted list to a CI check.
+- [Install script](https://github.com/lukassto/sokrat/blob/main/scripts/install.sh): verifies SHA-256 and build provenance, installs one file.
 
 ## Reference
 
-- [Configuration](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/reference/config.md): every key of the TOML config with its default.
-- [Config defaults](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/internal/config/defaults.toml): the embedded defaults, the source of truth.
-- [File format](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/reference/file-format.md): which LaTeX constructs are read, kept or refused.
-- [Messages and languages](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/reference/messages-and-languages.md): en, de, ru and how the language is chosen.
+- [Configuration](https://github.com/lukassto/sokrat/blob/main/docs/reference/config.md): every key of the TOML config with its default.
+- [Config defaults](https://github.com/lukassto/sokrat/blob/main/internal/config/defaults.toml): the embedded defaults, the source of truth.
+- [File format](https://github.com/lukassto/sokrat/blob/main/docs/reference/file-format.md): which LaTeX constructs are read, kept or refused.
+- [Messages and languages](https://github.com/lukassto/sokrat/blob/main/docs/reference/messages-and-languages.md): en, de, ru and how the language is chosen.
 
 ## How-to guides
 
-- [Use sokrat in CI](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/how-to/ci.md)
-- [Use sokrat as a pre-commit hook](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/how-to/pre-commit.md)
-- [Sort automatically while you write](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/how-to/auto-sort-watch.md)
-- [Sort German and Russian lists](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/how-to/german-and-russian.md)
-- [Keep several list files](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/how-to/several-lists.md)
-- [Migrate from the Python script](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/how-to/migrate-from-python.md)
-- [Install, update and verify](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/how-to/update-and-verify.md)
+- [Use sokrat in CI](https://github.com/lukassto/sokrat/blob/main/docs/how-to/ci.md)
+- [Use sokrat as a pre-commit hook](https://github.com/lukassto/sokrat/blob/main/docs/how-to/pre-commit.md)
+- [Sort automatically while you write](https://github.com/lukassto/sokrat/blob/main/docs/how-to/auto-sort-watch.md)
+- [Sort German and Russian lists](https://github.com/lukassto/sokrat/blob/main/docs/how-to/german-and-russian.md)
+- [Keep several list files](https://github.com/lukassto/sokrat/blob/main/docs/how-to/several-lists.md)
+- [Migrate from the Python script](https://github.com/lukassto/sokrat/blob/main/docs/how-to/migrate-from-python.md)
+- [Install, update and verify](https://github.com/lukassto/sokrat/blob/main/docs/how-to/update-and-verify.md)
 
 ## Concepts
 
-- [How sorting works](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/explanation/how-sorting-works.md): the sort key, the fold table, a worked German and Cyrillic example.
-- [Architecture](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/explanation/architecture.md): layers and packages.
-- [Design decisions](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/explanation/design-decisions.md): why Go, a parser instead of a regex, polling in watch, config only.
-- [Roadmap](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/explanation/roadmap.md): what is done and what is not.
+- [How sorting works](https://github.com/lukassto/sokrat/blob/main/docs/explanation/how-sorting-works.md): the sort key, the fold table, a worked German and Cyrillic example.
+- [Architecture](https://github.com/lukassto/sokrat/blob/main/docs/explanation/architecture.md): layers and packages.
+- [Design decisions](https://github.com/lukassto/sokrat/blob/main/docs/explanation/design-decisions.md): why Go, a parser instead of a regex, polling in watch, config only.
+- [Roadmap](https://github.com/lukassto/sokrat/blob/main/docs/explanation/roadmap.md): what is done and what is not.
 
 ## Working on the repository
 
-- [AGENTS.md](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/AGENTS.md): layout, rules and workflow.
-- [CONTRIBUTING.md](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/CONTRIBUTING.md): how to contribute.
-- [Security policy](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/SECURITY.md): how to report a vulnerability.
+- [AGENTS.md](https://github.com/lukassto/sokrat/blob/main/AGENTS.md): layout, rules and workflow.
+- [CONTRIBUTING.md](https://github.com/lukassto/sokrat/blob/main/CONTRIBUTING.md): how to contribute.
+- [Security policy](https://github.com/lukassto/sokrat/blob/main/SECURITY.md): how to report a vulnerability.
 
 ## Optional
 
-- [Full text](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/llms-full.txt): the key docs in one file, generated by scripts/gen-llms-full.py.
-- [Troubleshooting](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/troubleshooting.md)
-- [FAQ](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/faq.md)
-- [Glossary](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/glossary.md)
-- [Changelog](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/CHANGELOG.md)
-- [README in German](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/README.de.md) and [in Russian](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/README.ru.md)
+- [Full text](https://github.com/lukassto/sokrat/blob/main/llms-full.txt): the key docs in one file, generated by scripts/gen-llms-full.py.
+- [Troubleshooting](https://github.com/lukassto/sokrat/blob/main/docs/troubleshooting.md)
+- [FAQ](https://github.com/lukassto/sokrat/blob/main/docs/faq.md)
+- [Glossary](https://github.com/lukassto/sokrat/blob/main/docs/glossary.md)
+- [Changelog](https://github.com/lukassto/sokrat/blob/main/CHANGELOG.md)
+- [README in German](https://github.com/lukassto/sokrat/blob/main/README.de.md) and [in Russian](https://github.com/lukassto/sokrat/blob/main/README.ru.md)

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/lists"
+	"github.com/lukassto/sokrat/internal/config"
+	"github.com/lukassto/sokrat/internal/fsx"
+	"github.com/lukassto/sokrat/internal/lists"
 )
 
 // fakeClock advances virtual time and runs a hook at every tick, so a test

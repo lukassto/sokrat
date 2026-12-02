@@ -17,9 +17,9 @@ Source: README.md
 </p>
 
 <p align="center">
-  <a href="https://github.com/lukassto/latex-acronym-automatic-sorter-test/actions/workflows/ci.yml"><img src="https://github.com/lukassto/latex-acronym-automatic-sorter-test/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
+  <a href="https://github.com/lukassto/sokrat/actions/workflows/ci.yml"><img src="https://github.com/lukassto/sokrat/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-0F766E" alt="License: Apache-2.0"></a>
-  <a href="https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases"><img src="https://img.shields.io/github/v/release/lukassto/latex-acronym-automatic-sorter-test?include_prereleases&color=868DA6" alt="release"></a>
+  <a href="https://github.com/lukassto/sokrat/releases"><img src="https://img.shields.io/github/v/release/lukassto/sokrat?include_prereleases&color=868DA6" alt="release"></a>
 </p>
 
 sokrat keeps the acronym list of a LaTeX thesis in order. It sorts the `\acro` entries of the `acronym` package, sets the width argument of the environment, adds new entries in the right place, and checks the whole project for acronyms that are defined but never used or used but never defined. It is one static binary with no runtime, and every rule it follows is read from a config file.
@@ -47,14 +47,14 @@ The list is sorted by short form, ignoring case. Umlauts and other accented lett
 Download the script, read it, then run it. Nothing is piped into a shell.
 
 ```sh
-curl -fsSLO https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases/latest/download/install.sh
+curl -fsSLO https://github.com/lukassto/sokrat/releases/latest/download/install.sh
 less install.sh
 sh install.sh
 ```
 
 The script checks the SHA-256 and the signed build provenance of the archive (this needs the GitHub CLI `gh`), installs one file, `~/.local/bin/sokrat`, and changes nothing else. It never uses `sudo` and never edits your shell files.
 
-With Go: `go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/sokrat@latest`.
+With Go: `go install github.com/lukassto/sokrat/cmd/sokrat@latest`.
 
 ## Quick start
 
@@ -135,7 +135,7 @@ Support for `acro` and `glossaries-extra` definitions, a converter between the p
 
 ## Origin
 
-sokrat started as a small Python script, `sortAbbreviation.py`. The history of that script is part of this repository.
+sokrat started as a small Python script, `sortAbbreviation.py`, in the repository `latex-acronym-automatic-sorter`. This repository is that one under a new name, so the history of the script is part of it, and the old address redirects here.
 
 ## License
 
@@ -505,7 +505,7 @@ The default `sort.fold` maps `ä` `ö` `ü` to `a` `o` `u`, `ß` to `ss`, `é` `
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `update.repo` | `"lukassto/latex-acronym-automatic-sorter-test"` | GitHub `owner/name` that publishes the releases. |
+| `update.repo` | `"lukassto/sokrat"` | GitHub `owner/name` that publishes the releases. |
 | `update.api_url` | `"https://api.github.com"` | API host. Must be https with a host and no user info. Plain http is accepted only when the host is exactly `127.0.0.1`, `localhost` or `::1`. |
 | `update.download_url` | `"https://github.com"` | Download host, same rule. |
 | `update.binary` | `"sokrat"` | Name of the file inside the archive. |
@@ -725,7 +725,7 @@ jobs:
           go-version: stable
       - name: Install sokrat
         run: |
-          go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/sokrat@latest
+          go install github.com/lukassto/sokrat/cmd/sokrat@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - run: sokrat sort --check
       - run: sokrat check
@@ -739,7 +739,7 @@ For a reproducible build replace `@latest` with a release tag such as `@v0.1.0`,
 acronyms:
   image: golang:1
   script:
-    - go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/sokrat@latest
+    - go install github.com/lukassto/sokrat/cmd/sokrat@latest
     - export PATH="$PATH:$(go env GOPATH)/bin"
     - sokrat sort --check
     - sokrat check
@@ -770,7 +770,7 @@ Add them to `.pre-commit-config.yaml` of your LaTeX project:
 
 ```yaml
 repos:
-  - repo: https://github.com/lukassto/latex-acronym-automatic-sorter-test
+  - repo: https://github.com/lukassto/sokrat
     rev: v0.1.0
     hooks:
       - id: sokrat-sort-check
@@ -1042,7 +1042,7 @@ There are three ways to get the binary. They differ in what they verify.
 Download the script from a release, read it, then run it. Nothing is piped into a shell.
 
 ```sh
-curl -fsSLO https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases/latest/download/install.sh
+curl -fsSLO https://github.com/lukassto/sokrat/releases/latest/download/install.sh
 less install.sh
 sh install.sh
 ```
@@ -1079,7 +1079,7 @@ Use `install.sh` the first time. Use `sokrat update` for the routine upgrade. Wi
 A checksum shows that the archive matches `checksums.txt` from the same server. The attestation shows that the archive was built by this repository's release workflow from the tagged commit. The installer runs the check for you. By hand:
 
 ```sh
-gh attestation verify sokrat_0.1.0_linux_amd64.tar.gz --repo lukassto/latex-acronym-automatic-sorter-test
+gh attestation verify sokrat_0.1.0_linux_amd64.tar.gz --repo lukassto/sokrat
 ```
 
 ## Where does the update look?

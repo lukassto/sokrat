@@ -12,10 +12,10 @@ import (
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/acronym"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/lists"
+	"github.com/lukassto/sokrat/internal/acronym"
+	"github.com/lukassto/sokrat/internal/config"
+	"github.com/lukassto/sokrat/internal/fsx"
+	"github.com/lukassto/sokrat/internal/lists"
 )
 
 // Errors the caller maps to messages and exit codes.

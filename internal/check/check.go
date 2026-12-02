@@ -7,11 +7,11 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/acronym"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/glob"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/usage"
+	"github.com/lukassto/sokrat/internal/acronym"
+	"github.com/lukassto/sokrat/internal/config"
+	"github.com/lukassto/sokrat/internal/fsx"
+	"github.com/lukassto/sokrat/internal/glob"
+	"github.com/lukassto/sokrat/internal/usage"
 )
 
 // Finding is one problem at a place in the project.

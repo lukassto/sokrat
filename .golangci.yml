@@ -37,9 +37,9 @@ formatters:
   enable: [gofumpt, goimports]
   settings:
     goimports:
-      local-prefixes: [github.com/lukassto/latex-acronym-automatic-sorter-test]
+      local-prefixes: [github.com/lukassto/sokrat]
     gofumpt:
-      module-path: github.com/lukassto/latex-acronym-automatic-sorter-test
+      module-path: github.com/lukassto/sokrat
       extra:
         group-params: true
         clothe-returns: true

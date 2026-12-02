@@ -81,7 +81,7 @@ newline = "auto"
 
 [update]
 # Where "sokrat update" looks for releases: GitHub owner/name.
-repo = "lukassto/latex-acronym-automatic-sorter-test"
+repo = "lukassto/sokrat"
 # https only (plain http is accepted for loopback addresses, for tests).
 # The whole [update] table is honoured only in this file, in the user-level
 # config and in a file given with --config or SOKRAT_CONFIG, never in a

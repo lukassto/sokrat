@@ -18,7 +18,7 @@ import (
 // command can compare it with a fake release.
 const releaseVersion = "0.0.1"
 
-const modulePath = "github.com/lukassto/latex-acronym-automatic-sorter-test"
+const modulePath = "github.com/lukassto/sokrat"
 
 var (
 	// binary is a build that reports releaseVersion.

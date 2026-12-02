@@ -16,9 +16,9 @@ builds:
       - -trimpath
     ldflags:
       - -s -w
-      - -X github.com/lukassto/latex-acronym-automatic-sorter-test/internal/version.Version={{ .Version }}
-      - -X github.com/lukassto/latex-acronym-automatic-sorter-test/internal/version.Commit={{ .ShortCommit }}
-      - -X github.com/lukassto/latex-acronym-automatic-sorter-test/internal/version.Date={{ .CommitDate }}
+      - -X github.com/lukassto/sokrat/internal/version.Version={{ .Version }}
+      - -X github.com/lukassto/sokrat/internal/version.Commit={{ .ShortCommit }}
+      - -X github.com/lukassto/sokrat/internal/version.Date={{ .CommitDate }}
     # File times come from the commit, not from the build machine, so a rebuild
     # of the same tag produces the same bytes. See .github/workflows/reproducibility.yml.
     mod_timestamp: "{{ .CommitTimestamp }}"

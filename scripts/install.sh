@@ -9,7 +9,7 @@
 # ask questions while installing, or send telemetry.
 #
 # Read it first, then run it:
-#   curl -fsSLO https://github.com/lukassto/latex-acronym-automatic-sorter-test/releases/latest/download/install.sh
+#   curl -fsSLO https://github.com/lukassto/sokrat/releases/latest/download/install.sh
 #   sh install.sh --help
 #
 # Layout rule: nothing runs at top level. Every statement is inside a function
@@ -20,7 +20,7 @@
 
 set_defaults() {
   NAME=sokrat
-  REPO_DEFAULT='lukassto/latex-acronym-automatic-sorter-test'
+  REPO_DEFAULT='lukassto/sokrat'
   REPO=$REPO_DEFAULT
   RELEASES="https://github.com/$REPO/releases"
 
@@ -456,7 +456,7 @@ attestation_check() {
       printf '  The installer does not continue without this check. Pick one:\n'
       printf '    1. install gh (https://cli.github.com) and run this script again\n'
       printf '    2. verify elsewhere, then run with --skip-attestation (prints a warning, still checks the SHA-256)\n'
-      printf '    3. build from source: go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/sokrat@v%s\n' "$VERSION"
+      printf '    3. build from source: go install github.com/lukassto/sokrat/cmd/sokrat@v%s\n' "$VERSION"
     } >&2
     exit 7
   fi

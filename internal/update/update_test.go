@@ -15,7 +15,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
+	"github.com/lukassto/sokrat/internal/config"
 )
 
 func archive(t *testing.T, name, content string) []byte {
@@ -144,7 +144,7 @@ func serve(t *testing.T, routes map[string]func(http.ResponseWriter)) (*httptest
 }
 
 func latestPath() string {
-	return "/repos/lukassto/latex-acronym-automatic-sorter-test/releases/latest"
+	return "/repos/lukassto/sokrat/releases/latest"
 }
 
 func TestCheckFailures(t *testing.T) {
@@ -167,7 +167,7 @@ func TestCheckFailures(t *testing.T) {
 
 func TestApplyFailures(t *testing.T) {
 	t.Parallel()
-	base := "/lukassto/latex-acronym-automatic-sorter-test/releases/download/v1.2.0/"
+	base := "/lukassto/sokrat/releases/download/v1.2.0/"
 	name := "sokrat_1.2.0_linux_amd64.tar.gz"
 	good := archive(t, "sokrat", "NEW")
 	sum := sha256.Sum256(good)
@@ -214,7 +214,7 @@ func TestApplyFailures(t *testing.T) {
 
 func TestChecksumLineMustMatchTheArchiveName(t *testing.T) {
 	t.Parallel()
-	base := "/lukassto/latex-acronym-automatic-sorter-test/releases/download/v1.2.0/"
+	base := "/lukassto/sokrat/releases/download/v1.2.0/"
 	srv, cfg := serve(t, map[string]func(http.ResponseWriter){
 		base + "checksums.txt": func(w http.ResponseWriter) {
 			_, _ = w.Write([]byte("abc  sokrat_1.2.0_linux_amd64.tar.gz.sig\n\nmalformed line\n"))
@@ -293,7 +293,7 @@ func TestAttestationRunsWithConfiguredArguments(t *testing.T) {
 		t.Fatalf("out=%+v err=%v bin=%q", out, err, bin)
 	}
 	joined := strings.Join(fx.gotArgs, " ")
-	for _, want := range []string{"attestation verify", "--repo lukassto/latex-acronym-automatic-sorter-test", "--source-ref refs/tags/v1.2.0", "sokrat_1.2.0_linux_amd64.tar.gz"} {
+	for _, want := range []string{"attestation verify", "--repo lukassto/sokrat", "--source-ref refs/tags/v1.2.0", "sokrat_1.2.0_linux_amd64.tar.gz"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("args %q lack %q", joined, want)
 		}

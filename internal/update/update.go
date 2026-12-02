@@ -20,7 +20,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
+	"github.com/lukassto/sokrat/internal/config"
 )
 
 // Errors the caller maps to messages.

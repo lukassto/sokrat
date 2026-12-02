@@ -1,4 +1,4 @@
-module github.com/lukassto/latex-acronym-automatic-sorter-test
+module github.com/lukassto/sokrat
 
 go 1.27
 

@@ -26,7 +26,7 @@ jobs:
           go-version: stable
       - name: Install sokrat
         run: |
-          go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/sokrat@latest
+          go install github.com/lukassto/sokrat/cmd/sokrat@latest
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - run: sokrat sort --check
       - run: sokrat check
@@ -40,7 +40,7 @@ For a reproducible build replace `@latest` with a release tag such as `@v0.1.0`,
 acronyms:
   image: golang:1
   script:
-    - go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/sokrat@latest
+    - go install github.com/lukassto/sokrat/cmd/sokrat@latest
     - export PATH="$PATH:$(go env GOPATH)/bin"
     - sokrat sort --check
     - sokrat check

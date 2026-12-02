@@ -6,11 +6,11 @@ import (
 	"fmt"
 	"path/filepath"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/acronym"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/check"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/collate"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
+	"github.com/lukassto/sokrat/internal/acronym"
+	"github.com/lukassto/sokrat/internal/check"
+	"github.com/lukassto/sokrat/internal/collate"
+	"github.com/lukassto/sokrat/internal/config"
+	"github.com/lukassto/sokrat/internal/fsx"
 )
 
 // ErrDuplicateKey means an added key already exists.

@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/lists"
+	"github.com/lukassto/sokrat/internal/lists"
 )
 
 func itoa(n int) string { return strconv.Itoa(n) }

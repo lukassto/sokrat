@@ -7,8 +7,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/lists"
+	"github.com/lukassto/sokrat/internal/fsx"
+	"github.com/lukassto/sokrat/internal/lists"
 )
 
 // Kind of event.

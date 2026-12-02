@@ -11,7 +11,7 @@ Add them to `.pre-commit-config.yaml` of your LaTeX project:
 
 ```yaml
 repos:
-  - repo: https://github.com/lukassto/latex-acronym-automatic-sorter-test
+  - repo: https://github.com/lukassto/sokrat
     rev: v0.1.0
     hooks:
       - id: sokrat-sort-check

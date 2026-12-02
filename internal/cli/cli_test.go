@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
-	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/watch"
+	"github.com/lukassto/sokrat/internal/fsx"
+	"github.com/lukassto/sokrat/internal/watch"
 )
 
 const unsorted = "\\begin{acronym}[EU]\\itemsep0pt\n\t\\acro{zoll}[Zoll]{Zollverein}\n\t\\acro{aerzte}[Ärzte]{Ärzteverband}\n\t\\acro{eu}[EU]{European Union}\n\\end{acronym}\n"

@@ -31,11 +31,14 @@ jobs:
       # event that GITHUB_TOKEN may trigger, and a run on the release branch
       # reports its checks on the PR head commit. No personal access token needed.
       - name: Run CI on the release pull request
-        if: ${{ steps.rp.outputs.pr != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ fromJSON(steps.rp.outputs.pr).headBranchName }}
-        run: gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"
+          # Empty when this run only created a release and no pull request.
+          PR: ${{ steps.rp.outputs.pr }}
+        run: |
+          branch=$(printf '%s' "$PR" | jq -r '.headBranchName // empty')
+          [ -n "$branch" ] || exit 0
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$branch"
 
   # Events created with GITHUB_TOKEN do not trigger other workflows, so the
   # binaries are built here, right after release-please cut the release.

@@ -24,7 +24,7 @@ Top level, written before any `[table]` in the file:
 | `files` | `[]` | List files, relative to the config file. Empty means: find them by scanning. |
 | `environment` | `"acronym"` | Name of the LaTeX environment that wraps the list. |
 | `definition_commands` | `["acro", "newacro", "acrodef"]` | Commands read as definitions: `\cmd{key}[short]{long}`. |
-| `usage_commands` | `ac`, `Ac`, `acs`, `Acs`, `acl`, `Acl`, `acf`, `Acf`, `acp`, `Acp`, `acsp`, `Acsp`, `aclp`, `Aclp`, `acfp`, `Acfp`, `acuse`, `iac`, `Iac` | Commands that count as a use. A star, an optional argument and comma separated keys are accepted. |
+| `usage_commands` | `ac`, `Ac`, `acs`, `Acs`, `acl`, `Acl`, `acf`, `Acf`, `acp`, `Acp`, `acsp`, `Acsp`, `aclp`, `Aclp`, `acfp`, `Acfp`, `acuse`, `iac`, `Iac` | Commands that count as a use. Must not be empty. A star, an optional argument and comma separated keys are accepted. |
 
 `[scan]` selects the sources that `check` reads and that discovery looks through. Paths are slash style and relative to the scan root, `**` crosses directories.
 
@@ -48,7 +48,7 @@ The default `sort.fold` maps `ä` `ö` `ü` to `a` `o` `u`, `ß` to `ss`, `é` `
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `format.indent` | `"\t"` | Indent in front of every entry. |
-| `format.definition_command` | `"acro"` | Command written for every entry. Entries read with `\newacro` or `\acrodef` are rewritten with this command. |
+| `format.definition_command` | `"acro"` | Command written for every entry. It must be one of `definition_commands`, so the next run can read what this one wrote. Entries read with `\newacro` or `\acrodef` are rewritten with this command. |
 | `format.environment_options` | `""` | Text written after the width argument of `\begin{acronym}`, only when the file has none of its own. |
 | `format.width` | `"longest"` | `"longest"` sets the width argument to the longest short form, `"none"` leaves it. |
 | `format.newline` | `"auto"` | `"auto"` keeps the line ending of the file, or `"lf"`, `"crlf"`. |

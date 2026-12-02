@@ -16,6 +16,10 @@ import (
 // ErrDuplicateKey means an added key already exists.
 var ErrDuplicateKey = errors.New("duplicate key")
 
+// ErrWouldCorrupt means the rendered list did not read back as written, so
+// nothing was written.
+var ErrWouldCorrupt = errors.New("the new list would not read back correctly")
+
 // Result describes one processed file.
 type Result struct {
 	Path   string
@@ -98,6 +102,9 @@ func (s *Service) Sort(path string) (Result, error) {
 
 // Add computes the text of a file with one more entry, sorted.
 func (s *Service) Add(path, key, short, long string) (Result, error) {
+	if err := validateEntry(key, short, long); err != nil {
+		return Result{}, err
+	}
 	doc, src, err := s.load(path)
 	if err != nil {
 		return Result{}, err
@@ -111,7 +118,26 @@ func (s *Service) Add(path, key, short, long string) (Result, error) {
 		Key: key, Short: short, HasShort: true, Long: long, Command: s.cfg.Format.DefinitionCommand,
 	})
 	s.collator.Sort(doc.Entries)
-	return Result{Path: path, Before: src, After: acronym.Render(doc, s.layout), Count: len(doc.Entries)}, nil
+	out := acronym.Render(doc, s.layout)
+	if err := s.readsBack(out, doc.Entries, key, short, long); err != nil {
+		return Result{}, err
+	}
+	return Result{Path: path, Before: src, After: out, Count: len(doc.Entries)}, nil
+}
+
+// readsBack parses the rendered text again and checks that the list has the
+// same entries and that the new one kept its exact text.
+func (s *Service) readsBack(text string, want []acronym.Entry, key, short, long string) error {
+	doc, err := s.parser.Parse(text)
+	if err != nil || len(doc.Entries) != len(want) {
+		return ErrWouldCorrupt
+	}
+	for _, e := range doc.Entries {
+		if e.Key == key && (e.Short != short || e.Long != long) {
+			return ErrWouldCorrupt
+		}
+	}
+	return nil
 }
 
 // Write stores the result of Sort or Add.

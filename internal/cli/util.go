@@ -2,6 +2,7 @@ package cli
 
 import (
 	"errors"
+	"io/fs"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -64,4 +65,10 @@ func (a *app) givenPaths(paths []string) []string {
 		}
 	}
 	return out
+}
+
+// isWriteError reports whether err came from refusing or failing a write.
+func isWriteError(err error) bool {
+	var pe *fs.PathError
+	return errors.As(err, &pe) && pe.Op == "write"
 }

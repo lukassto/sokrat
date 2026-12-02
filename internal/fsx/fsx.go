@@ -36,10 +36,19 @@ type OS struct{}
 func (OS) ReadFile(path string) ([]byte, error) { return os.ReadFile(path) }
 
 // WriteFile implements FS. The data goes to a temporary file in the same
-// directory first, so an interrupted write never leaves a half file.
+// directory first, so an interrupted write never leaves a half file. A
+// symlink is followed: the target is rewritten and the link stays. A file
+// without write permission is refused, not replaced.
 func (OS) WriteFile(path string, data []byte) error {
+	if resolved, err := filepath.EvalSymlinks(path); err == nil {
+		path = resolved
+	}
 	mode := fs.FileMode(0o644)
-	if info, err := os.Stat(path); err == nil {
+	info, statErr := os.Stat(path)
+	if statErr == nil {
+		if info.Mode().Perm()&0o200 == 0 {
+			return &fs.PathError{Op: "write", Path: path, Err: fs.ErrPermission}
+		}
 		mode = info.Mode().Perm()
 	}
 	tmp, err := os.CreateTemp(filepath.Dir(path), ".sokrat-*")
@@ -56,6 +65,9 @@ func (OS) WriteFile(path string, data []byte) error {
 	if err != nil {
 		_ = os.Remove(name)
 		return err
+	}
+	if statErr == nil {
+		keepOwner(name, info)
 	}
 	return os.Rename(name, path)
 }

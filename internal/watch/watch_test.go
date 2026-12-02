@@ -272,3 +272,65 @@ func TestRealClockSleepStopsOnCancel(t *testing.T) {
 		t.Fatal("Now is zero")
 	}
 }
+
+// racyFS edits the file right after the first ReadFile, like a person saving
+// while the watcher sorts.
+type racyFS struct {
+	fsx.FS
+	path    string
+	content string
+	armed   bool
+	t       *testing.T
+}
+
+func (r *racyFS) ReadFile(path string) ([]byte, error) {
+	data, err := r.FS.ReadFile(path)
+	if r.armed && path == r.path {
+		r.armed = false
+		edit(r.t, path, r.content, 99)
+	}
+	return data, err
+}
+
+func TestSaveBetweenReadAndWriteIsNotOverwritten(t *testing.T) {
+	t.Parallel()
+	p, _ := setup(t)
+	cfg, err := config.Defaults()
+	if err != nil {
+		t.Fatal(err)
+	}
+	userSave := "\\begin{acronym}[C]\n\t\\acro{c}[C]{Cee}\n\t\\acro{b}[B]{Bee}\n\\end{acronym}\n"
+	racy := &racyFS{FS: fsx.OS{}, path: p, content: userSave, t: t}
+	svc := lists.New(racy, cfg)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	var seenAtFirstSort string
+	clock := &fakeClock{now: time.Unix(0, 0), maxTicks: 25, cancel: cancel}
+	clock.onTick = func(tick int) {
+		switch tick {
+		case 2:
+			edit(t, p, unsorted, tick)
+			racy.armed = true
+		case 8:
+			// After the skipped sort the file must hold the person's save, untouched.
+			b, _ := os.ReadFile(p)
+			seenAtFirstSort = string(b)
+		}
+	}
+	var events []Event
+	err = Run(ctx, racy, svc, clock, []string{p}, Options{Delay: 5 * time.Second, Poll: time.Second},
+		func(e Event) { events = append(events, e) })
+	if !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if seenAtFirstSort != userSave {
+		t.Fatalf("the watcher overwrote a save made while it sorted:\n%s", seenAtFirstSort)
+	}
+	if n := count(events, Sorted); n != 1 {
+		t.Fatalf("want exactly one sort after the second quiet time, events %v", kinds(events))
+	}
+	if b, _ := os.ReadFile(p); string(b) != "\\begin{acronym}[B]\n\t\\acro{b}[B]{Bee}\n\t\\acro{c}[C]{Cee}\n\\end{acronym}\n" {
+		t.Fatalf("final file:\n%s", b)
+	}
+}

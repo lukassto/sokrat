@@ -26,7 +26,6 @@ func Render(d *Document, l Layout) string {
 		nl = d.Newline
 	}
 	var b strings.Builder
-	b.WriteString(d.Before)
 	b.WriteString(options(d, l))
 	b.WriteString(nl)
 	for _, e := range d.Entries {
@@ -47,12 +46,22 @@ func Render(d *Document, l Layout) string {
 		}
 		b.WriteString(nl)
 	}
-	b.WriteString(d.After)
-	out := b.String()
-	if nl == "\n" {
-		return strings.ReplaceAll(out, "\r\n", "\n")
+	// The text before and after the list stays byte for byte, even in a file
+	// with mixed line endings. Only an explicit request for another line ending
+	// than the file's own converts the whole file.
+	before, after := d.Before, d.After
+	if l.Newline != "" && l.Newline != d.Newline {
+		before, after = normalise(before, nl), normalise(after, nl)
 	}
-	return strings.ReplaceAll(strings.ReplaceAll(out, "\r\n", "\n"), "\n", nl)
+	return before + normalise(b.String(), nl) + after
+}
+
+func normalise(s, nl string) string {
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	if nl != "\n" {
+		s = strings.ReplaceAll(s, "\n", nl)
+	}
+	return s
 }
 
 func options(d *Document, l Layout) string {

@@ -44,11 +44,13 @@ func TestUnknownKeyAndBadValueAreErrors(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	for name, yml := range map[string]string{
-		"unknown key":       "colour = \"red\"\n",
-		"unknown table key": "[sort]\nfoo = 1\n",
-		"bad enum":          "[sort]\nby = \"length\"\n",
-		"bad lang":          "language = \"fr\"\n",
-		"bad syntax":        "language = \n",
+		"unknown key":                     "colour = \"red\"\n",
+		"unknown table key":               "[sort]\nfoo = 1\n",
+		"bad enum":                        "[sort]\nby = \"length\"\n",
+		"definition command not readable": "[format]\ndefinition_command = \"newacronym\"\n",
+		"empty usage commands":            "usage_commands = []\n",
+		"bad lang":                        "language = \"fr\"\n",
+		"bad syntax":                      "language = \n",
 	} {
 		p := filepath.Join(dir, name+".toml")
 		if err := os.WriteFile(p, []byte(yml), 0o644); err != nil {

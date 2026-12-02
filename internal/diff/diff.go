@@ -1,15 +1,18 @@
 // Package diff renders a small line based diff for terminal output.
 package diff
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // Lines returns a unified style diff of two texts with the given labels, or
 // an empty string when they are equal. Context is three lines.
 func Lines(label, before, after string) string {
-	if before == after {
+	a, b := split(before), split(after)
+	if slices.Equal(a, b) {
 		return ""
 	}
-	a, b := split(before), split(after)
 	ops := lcs(a, b)
 	var out strings.Builder
 	out.WriteString("--- " + label + "\n+++ " + label + "\n")

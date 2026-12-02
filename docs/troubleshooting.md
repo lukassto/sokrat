@@ -36,7 +36,7 @@ sokrat check --root ..
 
 ## check reports an acronym as unused, but I use it
 
-The use is probably written with a command that is not in `usage_commands`, for example a package-specific `\gls`. Add the command name, without backslash, to the list in your config. A use inside a `%` comment does not count.
+The use is probably written with a command that is not in `usage_commands`, for example a package-specific `\gls`. Add the command name, without backslash, to the list in your config. A use inside a `%` comment or a `\verb` argument does not count. A use hidden in a macro you wrote yourself (for example `\newcommand{\eu}{\ac{eu}}`) is found only where the `\ac{eu}` text itself appears, so `check` cannot see how often you call `\eu`.
 
 ## the width argument or the order is not what I expect
 

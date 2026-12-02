@@ -85,6 +85,7 @@ func Run(ctx context.Context, fsys fsx.FS, svc *lists.Service, clock Clock, file
 }
 
 func sortOne(fsys fsx.FS, svc *lists.Service, f string, seen map[string]fsx.Info, emit func(Event)) {
+	before, statErr := fsys.Stat(f)
 	res, err := svc.Sort(f)
 	if err != nil {
 		emit(Event{Kind: Failed, Path: f, Err: err})
@@ -92,6 +93,12 @@ func sortOne(fsys fsx.FS, svc *lists.Service, f string, seen map[string]fsx.Info
 	}
 	if !res.Changed() {
 		emit(Event{Kind: Unchanged, Path: f, Count: res.Count})
+		return
+	}
+	// The person may have saved while we were sorting. Writing now would throw
+	// that save away, so skip: seen still holds the old stat, the next poll
+	// sees the change and starts a new wait.
+	if now, err := fsys.Stat(f); statErr != nil || err != nil || now != before {
 		return
 	}
 	if err := svc.Write(res); err != nil {

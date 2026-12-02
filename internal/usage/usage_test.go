@@ -68,3 +68,19 @@ func TestPrefixCommandsDoNotShadowEachOther(t *testing.T) {
 		t.Fatalf("got %+v", got)
 	}
 }
+
+func TestScanMultiLineVerbAndEscapedBackslash(t *testing.T) {
+	t.Parallel()
+	s, _ := New([]string{"ac"})
+	src := "\\ac{\nf}\n\\verb|\\ac{ghost}| \\\\ac{text}\n\\ac[x]\n  {g} % \\ac{no}\n50\\% \\ac{h}"
+	got := s.Scan(src)
+	want := []Use{{"f", 1}, {"g", 4}, {"h", 6}}
+	if len(got) != len(want) {
+		t.Fatalf("got %+v want %+v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("got %+v want %+v", got, want)
+		}
+	}
+}

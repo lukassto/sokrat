@@ -59,7 +59,6 @@ func TestContextIsThreeLines(t *testing.T) {
 
 func TestCRLFOnlyDifferenceShowsNoPhantomDiff(t *testing.T) {
 	t.Parallel()
-	t.Skip("bug: Lines normalises CRLF before comparing but not before the equality check, so a line-ending-only change returns a diff with headers and no hunk (reproducer: Lines(\"f\", \"a\\r\\nb\\r\\n\", \"a\\nb\\n\"))")
 	if Lines("f", "a\r\nb\r\n", "a\nb\n") != "" {
 		t.Fatal("line ending differences alone must not produce a diff")
 	}

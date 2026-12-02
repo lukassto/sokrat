@@ -241,3 +241,62 @@ func TestCheckReadsConfiguredListOutsideTheScanRoot(t *testing.T) {
 		t.Fatalf("code=%d out=%q err=%q", code, out, errOut)
 	}
 }
+
+func TestAddRejectsUnsafeEntries(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"abbr.tex": sorted})
+	for _, args := range [][]string{
+		{"add", "--file", "abbr.tex", "p%", "P}", "a { b"},
+		{"add", "--file", "abbr.tex", "x", "X", "50% off"},
+		{"add", "--file", "abbr.tex", "", "E", "e"},
+		{"add", "--file", "abbr.tex", "k,2", "K", "k"},
+	} {
+		if code, _, e := run(t, dir, nil, args...); code != ExitUsage || !strings.Contains(e, "cannot add the entry") {
+			t.Errorf("%v: code=%d err=%q", args, code, e)
+		}
+	}
+	if b, _ := os.ReadFile(filepath.Join(dir, "abbr.tex")); string(b) != sorted {
+		t.Fatalf("file changed:\n%s", b)
+	}
+	if _, _, e := run(t, dir, nil, "add", "--lang", "de", "--file", "abbr.tex", "k,2", "K", "k"); !strings.Contains(e, "darf keine Leerzeichen") {
+		t.Fatalf("german message: %q", e)
+	}
+}
+
+func TestWatchRejectsNegativeDelay(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"abbr.tex": sorted})
+	code, _, e := run(t, dir, nil, "watch", "--delay=-5s", "abbr.tex")
+	if code != ExitUsage || !strings.Contains(e, "negative") {
+		t.Fatalf("code=%d err=%q", code, e)
+	}
+}
+
+func TestCheckWithMissingRootShowsTheRoot(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"a.tex": "x"})
+	missing := filepath.Join(dir, "nope")
+	if code, _, e := run(t, dir, nil, "check", "--root", missing); code != ExitIO || !strings.Contains(e, "nope") {
+		t.Fatalf("code=%d err=%q", code, e)
+	}
+}
+
+func TestSortFollowsSymlinkAndRefusesReadOnly(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"real.tex": unsorted})
+	if err := os.Symlink("real.tex", filepath.Join(dir, "link.tex")); err == nil {
+		if code, _, e := run(t, dir, nil, "sort", "link.tex"); code != ExitOK {
+			t.Fatalf("code=%d err=%q", code, e)
+		}
+		if b, _ := os.ReadFile(filepath.Join(dir, "real.tex")); string(b) != sorted {
+			t.Fatalf("target not sorted:\n%s", b)
+		}
+	}
+	ro := project(t, map[string]string{"ro.tex": unsorted})
+	if err := os.Chmod(filepath.Join(ro, "ro.tex"), 0o444); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, e := run(t, ro, nil, "sort", "ro.tex"); code != ExitIO || !strings.Contains(e, "cannot write") {
+		t.Fatalf("read-only: code=%d err=%q", code, e)
+	}
+}

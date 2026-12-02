@@ -105,6 +105,7 @@ func Run(env Env) int {
 		checkOnly, showDiff, updateCheck bool
 		file, root                       string
 		delay                            time.Duration
+		delaySet                         bool
 	)
 	switch cmd {
 	case "sort":
@@ -149,6 +150,7 @@ func Run(env Env) int {
 	a.msg = cat
 	a.lang = lang
 
+	fset.Visit(func(f *flag.Flag) { delaySet = delaySet || f.Name == "delay" })
 	args = fset.Args()
 	switch cmd {
 	case "sort":
@@ -163,7 +165,11 @@ func Run(env Env) int {
 	case "check":
 		return a.check(root)
 	case "watch":
-		return a.watch(args, delay)
+		if delaySet && delay < 0 {
+			fmt.Fprintln(env.Stderr, a.msg.Text("err.negative_delay", "value", delay.String()))
+			return ExitUsage
+		}
+		return a.watch(args, delay, delaySet)
 	case "doctor":
 		return a.doctor()
 	case "update":
@@ -240,7 +246,7 @@ func (a *app) add(file, key, short, long string) int {
 func (a *app) check(root string) int {
 	rep, err := check.Run(a.env.FS, a.cfg, root, a.base)
 	if err != nil {
-		return a.fail(err, "")
+		return a.fail(err, root)
 	}
 	for _, f := range rep.Duplicate {
 		fmt.Fprintln(a.env.Stdout, a.msg.Text("check.duplicate", "path", f.Path, "line", itoa(f.Line), "key", f.Key, "first", f.First))
@@ -265,6 +271,7 @@ func (a *app) fail(err error, path string) int {
 	var (
 		pe *acronym.ParseError
 		fe *check.FileError
+		ie *lists.InvalidEntryError
 	)
 	switch {
 	case errors.As(err, &pe):
@@ -279,6 +286,15 @@ func (a *app) fail(err error, path string) int {
 	case errors.Is(err, lists.ErrDuplicateKey):
 		fmt.Fprintln(a.env.Stderr, a.msg.Text("err.duplicate_key", "path", a.rel(path), "key", keyOf(err)))
 		return ExitUsage
+	case errors.As(err, &ie):
+		fmt.Fprintln(a.env.Stderr, a.msg.Text("err.invalid_entry", "field", a.msg.Text("entry.field."+ie.Field), "reason", a.msg.Text("entry.reason."+ie.Reason)))
+		return ExitUsage
+	case errors.Is(err, lists.ErrWouldCorrupt):
+		fmt.Fprintln(a.env.Stderr, a.msg.Text("err.would_corrupt", "path", a.rel(path)))
+		return ExitIO
+	case isWriteError(err):
+		fmt.Fprintln(a.env.Stderr, a.msg.Text("err.write", "path", a.rel(path), "error", err.Error()))
+		return ExitIO
 	case errors.Is(err, fs.ErrNotExist) || errors.Is(err, fs.ErrPermission):
 		fmt.Fprintln(a.env.Stderr, a.msg.Text("err.read", "path", a.rel(path), "error", err.Error()))
 		return ExitIO
@@ -347,7 +363,7 @@ func (a *app) update(checkOnly bool) int {
 	return ExitOK
 }
 
-func (a *app) watch(files []string, delay time.Duration) int {
+func (a *app) watch(files []string, delay time.Duration, delaySet bool) int {
 	svc := lists.New(a.env.FS, a.cfg)
 	targets, err := svc.Targets(a.base, a.givenPaths(files))
 	if err != nil {
@@ -358,7 +374,7 @@ func (a *app) watch(files []string, delay time.Duration) int {
 		return ExitUsage
 	}
 	opts := watch.Options{Delay: a.cfg.Watch.Delay, Poll: a.cfg.Watch.PollInterval}
-	if delay >= 0 {
+	if delaySet {
 		opts.Delay = delay
 	}
 	emit := func(e watch.Event) {

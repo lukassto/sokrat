@@ -16,7 +16,7 @@ The environment must be laid out like this:
 \end{acronym}
 ```
 
-- `\begin{acronym}` stands on its own line. Whatever follows it on that line (`[width]`, `\itemsep0pt`, a comment) is the options text.
+- `\begin{acronym}` stands on its own line. Whatever follows it on that line (`[width]`, `\itemsep0pt`, a comment) is the options text. An entry on that line is refused with an error, because it would be left out of the sorting.
 - Between `\begin` and `\end` there are only entries, comment lines and whitespace.
 - An entry is a definition command from `definition_commands` (default `acro`, `newacro`, `acrodef`), then `{key}`, an optional `[short]` and `{long}`. Spaces and line breaks between the parts are allowed.
 - Braces and brackets nest, and a backslash escapes the next character, so `{Bund {\"u}ber alles}` and `\{` work. A long form may span several lines.
@@ -27,7 +27,7 @@ The environment must be laid out like this:
 
 | Part | Result |
 | --- | --- |
-| Text before `\begin{acronym}` and after `\end{acronym}` | Unchanged, byte for byte. |
+| Text before `\begin{acronym}` and after `\end{acronym}` | Unchanged, byte for byte, even with mixed line endings. Only an explicit `format.newline` that differs from the file's own line ending converts the whole file. |
 | The `\begin` line | `\begin{acronym}`, then `[width]` with the longest short form (if `format.width` is `longest`), then the rest of the options text unchanged. |
 | Every entry | `indent`, `\command{key}[short]{long}`. The command is `format.definition_command`, so `\newacro` and `\acrodef` entries become `\acro` unless you configure otherwise. |
 | Comments | Comment lines stay above their entry and move with it. A trailing comment stays after its entry, separated by one space. |

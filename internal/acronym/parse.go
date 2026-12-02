@@ -52,6 +52,9 @@ func (p *Parser) Parse(src string) (*Document, error) {
 		return nil, &ParseError{Line: lineAt(src, bi), Detail: "unterminated environment"}
 	}
 	doc.Options = strings.TrimRight(src[afterBegin:afterBegin+eol], "\r")
+	if name := p.entryInOptions(doc.Options); name != "" {
+		return nil, &ParseError{Line: lineAt(src, bi), Detail: `\` + name + ` on the \begin line: put every entry on its own line below it`}
+	}
 	bodyStart := afterBegin + eol + 1
 	ei := indexUncommented(src[bodyStart:], end)
 	if ei < 0 {
@@ -163,19 +166,26 @@ func (p *Parser) parseEntry(s string, line int) (Entry, int, error) {
 }
 
 // group reads an open...close group at the start of s with nesting and
-// backslash escapes, and returns its content and the bytes consumed.
+// backslash escapes, and returns its content and the bytes consumed. Inside a
+// [...] group, braces nest too and hide brackets, so "[{x]}]" is one group.
 func group(s string, open, closer byte) (string, int, error) {
 	if s == "" || s[0] != open {
 		return "", 0, fmt.Errorf("expected %q", string(open))
 	}
-	depth := 0
+	depth, braces := 0, 0
 	for i := 0; i < len(s); i++ {
-		switch s[i] {
-		case '\\':
+		c := s[i]
+		switch {
+		case c == '\\':
 			i++
-		case open:
+		case open == '[' && c == '{':
+			braces++
+		case open == '[' && c == '}' && braces > 0:
+			braces--
+		case open == '[' && braces > 0:
+		case c == open:
 			depth++
-		case closer:
+		case c == closer:
 			depth--
 			if depth == 0 {
 				return s[1:i], i + 1, nil
@@ -242,4 +252,29 @@ func commentedBefore(prefix string) bool {
 		}
 	}
 	return false
+}
+
+// entryInOptions returns the definition command that stands in the text after
+// \begin{env}[width], or "".
+func (p *Parser) entryInOptions(opts string) string {
+	rest := opts
+	if strings.HasPrefix(rest, "[") {
+		if _, n, err := group(rest, '[', ']'); err == nil {
+			rest = rest[n:]
+		}
+	}
+	for i := 0; i+1 < len(rest); i++ {
+		if rest[i] != '\\' {
+			continue
+		}
+		j := i + 1
+		for j < len(rest) && isLetter(rest[j]) {
+			j++
+		}
+		if name := rest[i+1 : j]; p.commands[name] {
+			return name
+		}
+		i = j - 1
+	}
+	return ""
 }

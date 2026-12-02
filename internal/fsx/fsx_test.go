@@ -2,6 +2,7 @@ package fsx
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"testing"
@@ -106,5 +107,41 @@ func TestWalkSkipsDirectoriesAndPropagatesErrors(t *testing.T) {
 	}
 	if err := (OS{}).Walk(filepath.Join(dir, "gone"), func(string) error { return nil }); err == nil {
 		t.Fatal("walking a missing root must fail")
+	}
+}
+
+func TestWriteFileFollowsSymlinkAndKeepsTheLink(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	target := filepath.Join(dir, "real.tex")
+	link := filepath.Join(dir, "link.tex")
+	if err := os.WriteFile(target, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("real.tex", link); err != nil {
+		t.Skip("symlinks are not available here")
+	}
+	if err := (OS{}).WriteFile(link, []byte("new")); err != nil {
+		t.Fatal(err)
+	}
+	if fi, err := os.Lstat(link); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("link was replaced by a regular file: %v %v", fi, err)
+	}
+	if b, _ := os.ReadFile(target); string(b) != "new" {
+		t.Fatalf("target holds %q", b)
+	}
+}
+
+func TestWriteFileRefusesReadOnlyTarget(t *testing.T) {
+	t.Parallel()
+	p := filepath.Join(t.TempDir(), "ro.tex")
+	if err := os.WriteFile(p, []byte("keep"), 0o444); err != nil {
+		t.Fatal(err)
+	}
+	if err := (OS{}).WriteFile(p, []byte("new")); !errors.Is(err, fs.ErrPermission) {
+		t.Fatalf("want permission error, got %v", err)
+	}
+	if b, _ := os.ReadFile(p); string(b) != "keep" {
+		t.Fatalf("read-only file changed: %q", b)
 	}
 }

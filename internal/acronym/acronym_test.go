@@ -232,3 +232,36 @@ func TestRenderEmptyListKeepsOptions(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+func TestRenderKeepsMixedLineEndingsOutsideTheList(t *testing.T) {
+	t.Parallel()
+	src := "head\r\n\\begin{acronym}\n\t\\acro{b}{B}\n\t\\acro{a}{A}\n\\end{acronym}\r\ntail\r\n"
+	doc, err := parser().Parse(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := Render(doc, Layout{Indent: "\t", Command: "acro"})
+	if !strings.HasPrefix(out, "head\r\n") || !strings.HasSuffix(out, "\\end{acronym}\r\ntail\r\n") {
+		t.Fatalf("outside text changed: %q", out)
+	}
+}
+
+func TestBracketGroupCountsBraces(t *testing.T) {
+	t.Parallel()
+	doc, err := parser().Parse("\\begin{acronym}\n\\acro{b}[{x]}]{B}\n\\end{acronym}\n")
+	if err != nil || doc.Entries[0].Short != "{x]}" {
+		t.Fatalf("entries=%+v err=%v", doc, err)
+	}
+}
+
+func TestEntryOnBeginLineIsRefused(t *testing.T) {
+	t.Parallel()
+	_, err := parser().Parse("\\begin{acronym}\\acro{b}{B}\n\\acro{a}{A}\n\\end{acronym}\n")
+	var pe *ParseError
+	if !errors.As(err, &pe) || pe.Line != 1 {
+		t.Fatalf("want ParseError on line 1, got %v", err)
+	}
+	if _, err := parser().Parse("\\begin{acronym}[B]\\itemsep0pt\n\\acro{b}{B}\n\\end{acronym}\n"); err != nil {
+		t.Fatalf("options must stay legal: %v", err)
+	}
+}

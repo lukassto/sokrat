@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -172,6 +173,13 @@ func (c *Config) Validate() error {
 		if !secureURL(raw) {
 			return fmt.Errorf("update: %q must be an https URL (http only for loopback)", raw)
 		}
+	}
+	if !slices.Contains(c.DefinitionCommands, c.Format.DefinitionCommand) {
+		return fmt.Errorf("format.definition_command %q must be one of definition_commands (%s), or the next run could not read what this one wrote",
+			c.Format.DefinitionCommand, strings.Join(c.DefinitionCommands, ", "))
+	}
+	if len(c.UsageCommands) == 0 {
+		return errors.New("usage_commands must not be empty: check would report every acronym as unused")
 	}
 	if len(c.ConfigFiles) == 0 {
 		return errors.New("config_files must not be empty")

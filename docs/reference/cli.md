@@ -19,6 +19,24 @@ The flag wins over the environment variable, the environment variable wins over 
 
 Paths on the command line are relative to the working directory. Names in `files` of the config are relative to the directory of the config file. The config file is searched upward from the working directory, so a command run in `chapters/` still finds `sokrat.toml` in the parent.
 
+## init
+
+```
+sokrat init [--file PATH] [--yes] [--force]
+```
+
+Sets the project in the working directory up. It needs the path of the `.tex` file that holds the acronym list:
+
+1. `--file PATH`, if given.
+2. On a terminal, the answer to the question "Path of the .tex file with your acronym list [default]". The default is the first list that sokrat finds in the project, otherwise `init.default_file` (`abbreviations.tex`). An empty answer takes the default.
+3. Without a terminal, or with `--yes`, the list that is found, or with `--yes` the default path. Without a terminal, without `--file`, without `--yes` and without a list in the project it stops with exit code 2 and never waits for input.
+
+If the file does not exist it is created, with its directories, from `init.list_template`: an empty `acronym` environment. If it exists it is not changed. A file without an acronym environment is refused (exit code 3). Then `.sokrat.toml` is written with `files = ["<path>"]` and a short comment header from `init.config_header`. `--lang` is also written as `language`. An existing config is not overwritten (exit code 2) unless you pass `--force`; `--force` also allows a list path outside the working directory. The path must end with `init.extension` (`.tex`). Nothing is written when a check fails.
+
+```sh
+sokrat init --file chapters/abbreviation.tex
+```
+
 ## sort
 
 ```

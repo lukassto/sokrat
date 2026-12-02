@@ -312,3 +312,119 @@ func TestDiscoveredProjectFileMayNotSetUpdate(t *testing.T) {
 		t.Fatalf("german: code=%d err=%q", code, errOut)
 	}
 }
+
+// fakePrompter answers from a script and records the questions.
+type fakePrompter struct {
+	tty       bool
+	answers   []string
+	questions []string
+}
+
+func (f *fakePrompter) Interactive() bool { return f.tty }
+
+func (f *fakePrompter) Ask(question, def string) (string, error) {
+	f.questions = append(f.questions, question)
+	if len(f.answers) == 0 || f.answers[0] == "" {
+		if len(f.answers) > 0 {
+			f.answers = f.answers[1:]
+		}
+		return def, nil
+	}
+	a := f.answers[0]
+	f.answers = f.answers[1:]
+	return a, nil
+}
+
+func runInit(t *testing.T, dir string, p *fakePrompter, args ...string) (code int, out, errOut string) {
+	t.Helper()
+	var o, e bytes.Buffer
+	code = Run(Env{
+		Args: append([]string{"init"}, args...), Getenv: func(string) string { return "" },
+		Stdout: &o, Stderr: &e, FS: fsx.OS{}, Cwd: dir, Prompt: p,
+	})
+	return code, o.String(), e.String()
+}
+
+func TestInitAsksOnATerminalAndUsesTheAnswer(t *testing.T) {
+	t.Parallel()
+	dir := project(t, nil)
+	p := &fakePrompter{tty: true, answers: []string{"chapters/abbr.tex"}}
+	code, out, errOut := runInit(t, dir, p)
+	if code != ExitOK {
+		t.Fatalf("code=%d out=%q err=%q", code, out, errOut)
+	}
+	if len(p.questions) != 1 || !strings.Contains(p.questions[0], "[abbreviations.tex]") {
+		t.Fatalf("questions: %q", p.questions)
+	}
+	if got, _ := os.ReadFile(filepath.Join(dir, ".sokrat.toml")); !strings.Contains(string(got), `files = ["chapters/abbr.tex"]`) {
+		t.Fatalf("config:\n%s", got)
+	}
+	mustHave(t, out, "chapters/abbr.tex: created an empty acronym list", "next steps:", "sokrat doctor")
+}
+
+func TestInitEmptyAnswerTakesTheDefaultAndOffersAFoundList(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"lists/a.tex": sorted})
+	p := &fakePrompter{tty: true, answers: []string{""}}
+	code, out, _ := runInit(t, dir, p)
+	if code != ExitOK || !strings.Contains(p.questions[0], "[lists/a.tex]") || !strings.Contains(out, "using the existing acronym list (3 entries)") {
+		t.Fatalf("code=%d questions=%q out=%q", code, p.questions, out)
+	}
+}
+
+func TestInitWithoutTerminalNeverBlocks(t *testing.T) {
+	t.Parallel()
+	empty := project(t, nil)
+	p := &fakePrompter{tty: false}
+	if code, _, errOut := runInit(t, empty, p); code != ExitUsage || !strings.Contains(errOut, "--file PATH or --yes") || len(p.questions) != 0 {
+		t.Fatalf("code=%d err=%q questions=%q", code, errOut, p.questions)
+	}
+	found := project(t, map[string]string{"a.tex": sorted})
+	if code, _, _ := runInit(t, found, &fakePrompter{}); code != ExitOK {
+		t.Fatalf("a discoverable list needs no question, code=%d", code)
+	}
+}
+
+func TestInitYesSkipsTheQuestionAndUsesTheDefaultPath(t *testing.T) {
+	t.Parallel()
+	dir := project(t, nil)
+	p := &fakePrompter{tty: true}
+	if code, _, e := runInit(t, dir, p, "--yes"); code != ExitOK || len(p.questions) != 0 {
+		t.Fatalf("code=%d err=%q questions=%q", code, e, p.questions)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "abbreviations.tex")); err != nil {
+		t.Fatal("the default list was not created")
+	}
+}
+
+func TestInitExitCodesAndLanguages(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"plain.tex": "text\n"})
+	cases := []struct {
+		args []string
+		want int
+		text string
+	}{
+		{[]string{"--file", "plain.tex"}, ExitIO, "has no acronym environment"},
+		{[]string{"--file", "../x.tex"}, ExitUsage, "outside the working directory"},
+		{[]string{"--file", "x.md"}, ExitUsage, "must end with .tex"},
+		{[]string{"--lang", "de", "--file", "new.tex"}, ExitOK, "leere Akronymliste angelegt"},
+		{[]string{"--file", "other.tex"}, ExitUsage, "existiert schon"}, // init wrote language = "de" above
+		{[]string{"--lang", "ru", "--file", "other.tex", "--force"}, ExitOK, "создан пустой список"},
+	}
+	for _, c := range cases {
+		code, out, errOut := runInit(t, dir, &fakePrompter{}, c.args...)
+		if code != c.want || !strings.Contains(out+errOut, c.text) {
+			t.Errorf("%v: code=%d out=%q err=%q", c.args, code, out, errOut)
+		}
+	}
+}
+
+func mustHave(t *testing.T, got string, wants ...string) {
+	t.Helper()
+	for _, w := range wants {
+		if !strings.Contains(got, w) {
+			t.Errorf("missing %q in %q", w, got)
+		}
+	}
+}

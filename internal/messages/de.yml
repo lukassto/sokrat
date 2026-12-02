@@ -4,6 +4,7 @@ cli.usage.main: |
   Aufruf: sokrat <Befehl> [Optionen]
 
   Befehle:
+    init      Projekt einrichten: sokrat auf die .tex-Datei mit der Liste zeigen
     sort      Akronymliste in einer oder mehreren Dateien sortieren
     add       Akronym hinzufügen und die Liste sortiert halten
     check     ungenutzte, undefinierte und doppelte Akronyme finden
@@ -104,5 +105,28 @@ update.verified: "Build-Provenance mit {tool} geprüft"
 update.unverified: "Warnung: Build-Provenance wurde NICHT geprüft ({tool} nicht gefunden); nur die SHA-256-Prüfsumme wurde kontrolliert. {tool} installieren oder scripts/install.sh verwenden"
 update.attestation_failed: "Prüfung der Build-Provenance fehlgeschlagen, nichts wurde geändert: {error}"
 update.no_attestation_tool: "{tool} wird für die Prüfung der Build-Provenance gebraucht (update.require_attestation), wurde aber nicht gefunden; nichts wurde geändert"
+
+cli.usage.init: "Aufruf: sokrat init [--file PFAD] [--yes] [--force]"
+cli.flag.init_file: "Pfad der .tex-Datei mit der Akronymliste (wird angelegt, falls sie fehlt)"
+cli.flag.yes: "nicht fragen, die im Projekt gefundene Liste oder den Standardpfad nehmen"
+cli.flag.force: "vorhandene Projekt-Config überschreiben und Pfade außerhalb des Arbeitsverzeichnisses erlauben"
+
+init.prompt_file: "Pfad der .tex-Datei mit deiner Akronymliste [{default}]: "
+init.found_many: "{count} Akronymlisten gefunden, vorgeschlagen wird {path}"
+init.created_list: "{path}: leere Akronymliste angelegt"
+init.using_list: "{path}: vorhandene Akronymliste wird verwendet ({count} Einträge)"
+init.wrote_config: "{path}: geschrieben"
+init.next: |
+  Nächste Schritte:
+    sokrat add eu EU "Europäische Union"   Eintrag an der richtigen Stelle hinzufügen
+    sokrat sort                            {path} sortieren
+    sokrat check                           ungenutzte und undefinierte Akronyme finden
+    sokrat doctor                          die Einrichtung prüfen
+err.init_no_file: "keine Akronymliste gefunden und nichts zu fragen: --file PFAD oder --yes angeben"
+err.init_config_exists: "{path} existiert schon; mit --force überschreiben"
+err.init_outside: "{path} liegt außerhalb des Arbeitsverzeichnisses; mit --force erlauben"
+err.init_extension: "{path}: der Dateiname muss auf {extension} enden"
+err.init_dir: "{path} ist ein Verzeichnis, keine Datei"
+err.init_not_list: "{path}: die Datei existiert, enthält aber keine Akronym-Umgebung und wurde nicht geändert"
 
 version.line: "sokrat {version} ({commit}, {date})"

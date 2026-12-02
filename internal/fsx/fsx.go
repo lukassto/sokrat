@@ -13,6 +13,7 @@ import (
 type Info struct {
 	ModTime time.Time
 	Size    int64
+	IsDir   bool
 }
 
 // FS is what the rest of the program needs from a file system.
@@ -21,6 +22,8 @@ type FS interface {
 	ReadFile(path string) ([]byte, error)
 	// WriteFile replaces a file atomically and keeps its permission bits.
 	WriteFile(path string, data []byte) error
+	// MkdirAll creates a directory and its parents.
+	MkdirAll(path string) error
 	// Stat returns the modification time and size of a file.
 	Stat(path string) (Info, error)
 	// Walk calls fn for every regular file below root, in lexical order.
@@ -72,13 +75,18 @@ func (OS) WriteFile(path string, data []byte) error {
 	return os.Rename(name, path)
 }
 
+// MkdirAll implements FS.
+//
+//nolint:gosec // Project directories are meant to be readable like the .tex files in them.
+func (OS) MkdirAll(path string) error { return os.MkdirAll(path, 0o755) }
+
 // Stat implements FS.
 func (OS) Stat(path string) (Info, error) {
 	fi, err := os.Stat(path)
 	if err != nil {
 		return Info{}, err
 	}
-	return Info{ModTime: fi.ModTime(), Size: fi.Size()}, nil
+	return Info{ModTime: fi.ModTime(), Size: fi.Size(), IsDir: fi.IsDir()}, nil
 }
 
 // Walk implements FS.

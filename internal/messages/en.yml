@@ -5,6 +5,7 @@ cli.usage.main: |
   usage: sokrat <command> [flags]
 
   commands:
+    init      set up a project: point sokrat at the .tex file with the list
     sort      sort the acronym list of one or more files
     add       add an acronym and keep the list sorted
     check     find unused, undefined and duplicate acronyms
@@ -105,5 +106,28 @@ update.verified: "build provenance verified with {tool}"
 update.unverified: "warning: build provenance was NOT verified ({tool} not found); only the SHA-256 checksum was checked. Install {tool} or use scripts/install.sh"
 update.attestation_failed: "build provenance check failed, nothing was changed: {error}"
 update.no_attestation_tool: "{tool} is required to verify build provenance (update.require_attestation) but was not found; nothing was changed"
+
+cli.usage.init: "usage: sokrat init [--file PATH] [--yes] [--force]"
+cli.flag.init_file: "path of the .tex file that holds the acronym list (created if missing)"
+cli.flag.yes: "do not ask, use the list found in the project or the default path"
+cli.flag.force: "overwrite an existing project config and allow a path outside the working directory"
+
+init.prompt_file: "Path of the .tex file with your acronym list [{default}]: "
+init.found_many: "found {count} acronym lists, offering {path}"
+init.created_list: "{path}: created an empty acronym list"
+init.using_list: "{path}: using the existing acronym list ({count} entries)"
+init.wrote_config: "{path}: written"
+init.next: |
+  next steps:
+    sokrat add eu EU "European Union"   add an entry in its place
+    sokrat sort                         sort {path}
+    sokrat check                        find unused and undefined acronyms
+    sokrat doctor                       check the setup
+err.init_no_file: "no acronym list found and nothing to ask: pass --file PATH or --yes"
+err.init_config_exists: "{path} already exists; use --force to overwrite it"
+err.init_outside: "{path} is outside the working directory; use --force to allow it"
+err.init_extension: "{path}: the file name must end with {extension}"
+err.init_dir: "{path} is a directory, not a file"
+err.init_not_list: "{path}: the file exists but has no acronym environment, it was not changed"
 
 version.line: "sokrat {version} ({commit}, {date})"

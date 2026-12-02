@@ -13,6 +13,7 @@ The same codes apply to every command, so a CI step can rely on 1 meaning "fix y
 
 | Command | 0 | 1 | 2 | 3 |
 | --- | --- | --- | --- | --- |
+| `init` | project set up | not used | bad flag, config exists, path outside or wrong extension, nothing to ask | the file has no acronym environment, unreadable file, write error |
 | `sort` | done or already sorted | `--check` or `--diff` would change a file | bad flag, bad config, no list found | unreadable, no environment, parse error, write error |
 | `add` | entry added | not used | bad arguments, duplicate key, no single target | unreadable, no environment, parse error, write error |
 | `check` | clean | findings | bad flag, bad config | unreadable file, a list does not parse |

@@ -78,6 +78,15 @@ The default `sort.fold` maps `ä` `ö` `ü` to `a` `o` `u`, `ß` to `ss`, `é` `
 | `watch.delay` | `"30s"` | Quiet time after the last change before a file is sorted. Must not be negative. |
 | `watch.poll_interval` | `"1s"` | How often files are checked for changes. Must be positive. |
 
+`[init]` is for `sokrat init`. See [init](cli.md#init).
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `init.extension` | `".tex"` | The list file must end with this. |
+| `init.default_file` | `"abbreviations.tex"` | The path offered when no list is found. |
+| `init.list_template` | a comment line and an empty environment | Content of a new list file. `<environment>` is replaced by `environment`. Must contain `<environment>`. |
+| `init.config_header` | two comment lines | Comment block at the top of the written `.sokrat.toml`. |
+
 ## What does a complete example look like?
 
 ```toml

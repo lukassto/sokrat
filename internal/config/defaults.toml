@@ -111,3 +111,20 @@ delay = "30s"
 # How often the files are checked. No background service: only while
 # "sokrat watch" runs in a terminal.
 poll_interval = "1s"
+
+[init]
+# "sokrat init" only accepts list files with this ending.
+extension = ".tex"
+# Offered when no acronym list was found in the project.
+default_file = "abbreviations.tex"
+# Content of a list file that init creates. <environment> becomes the environment name.
+list_template = '''
+% List of acronyms. Add entries with: sokrat add <key> <short> <long>
+\begin{<environment>}
+\end{<environment>}
+'''
+# Comment block at the top of the .sokrat.toml that init writes.
+config_header = '''
+# sokrat configuration. Only keys that differ from the defaults are needed.
+# Reference: docs/reference/config.md
+'''

@@ -51,18 +51,20 @@ Mit Go: `go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd/
 ## Schnellstart
 
 ```sh
+sokrat init --file chapters/abbreviation.tex # sokrat auf die .tex-Datei mit deiner Liste zeigen (wird angelegt, falls sie fehlt)
 sokrat sort                                  # die in der Konfiguration genannten Dateien sortieren
 sokrat add eu EU "Europäische Union"         # einen Eintrag an die richtige Stelle setzen
 sokrat sort --check                          # Exit 1, wenn eine Datei nicht sortiert ist (CI, pre-commit)
 sokrat check                                 # ungenutzte und undefinierte Abkürzungen im Projekt
 ```
 
-Lege eine `.sokrat.toml` neben deine `main.tex`, damit sokrat weiß, wo die Liste liegt. Siehe [Getting started](docs/tutorials/getting-started.md) (englisch).
+`sokrat init` schreibt eine `.sokrat.toml` neben deine `main.tex`, die die Listendatei nennt. Ohne `--file` fragt es nach dem Pfad oder schlägt die gefundene Liste vor. Siehe [Getting started](docs/tutorials/getting-started.md) (englisch).
 
 ## Befehle
 
 | Befehl | Wirkung |
 | --- | --- |
+| `sokrat init [--file PFAD]` | Das Projekt einrichten: die Listendatei bei Bedarf anlegen und eine `.sokrat.toml` schreiben, die sie nennt. |
 | `sokrat sort [Dateien...]` | Einträge sortieren und Breitenargument setzen. `--check` meldet nur, `--diff` zeigt die Änderung. |
 | `sokrat add <key> <kurz> <lang>` | Einen Eintrag hinzufügen und die Liste sortiert halten. `--file` wählt die Datei. |
 | `sokrat check [--root DIR]` | Abkürzungen melden, die definiert aber ungenutzt oder benutzt aber undefiniert sind. |

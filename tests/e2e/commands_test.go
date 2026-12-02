@@ -1,6 +1,7 @@
 package e2e
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -200,5 +201,52 @@ func TestSortFromSubdirectoryAndNamedFiles(t *testing.T) {
 	r := sokrat(t, filepath.Join(dir, "chapters"), nil, "check")
 	if r.Code != 1 || strings.Contains(r.Stdout, `undefined acronym "eu"`) {
 		t.Fatalf("check from subdirectory: code %d\n%s", r.Code, r.Stdout)
+	}
+}
+
+func TestInitSetsAProjectUpEndToEnd(t *testing.T) {
+	t.Parallel()
+	dir := project(t, nil)
+	r := sokrat(t, dir, nil, "init", "--file", "chapters/abbreviation.tex", "--lang", "de")
+	mustCode(t, r, 0)
+	mustContain(t, "init output", r.Stdout, "chapters/abbreviation.tex: leere Akronymliste angelegt", ".sokrat.toml: geschrieben", "sokrat sort")
+	mustContain(t, "config", read(t, filepath.Join(dir, ".sokrat.toml")), `language = "de"`, `files = ["chapters/abbreviation.tex"]`)
+
+	// The new setup works with every other command, started from a subdirectory too.
+	sub := filepath.Join(dir, "chapters")
+	mustCode(t, sokrat(t, sub, nil, "add", "oepnv", "ÖPNV", "Öffentlicher Nahverkehr"), 0)
+	mustCode(t, sokrat(t, sub, nil, "add", "eu", "EU", "Europäische Union"), 0)
+	mustCode(t, sokrat(t, dir, nil, "sort", "--check"), 0)
+	mustCode(t, sokrat(t, dir, nil, "doctor"), 0)
+	list := read(t, filepath.Join(sub, "abbreviation.tex"))
+	if strings.Index(list, `\acro{eu}`) > strings.Index(list, `\acro{oepnv}`) {
+		t.Fatalf("list not sorted:\n%s", list)
+	}
+}
+
+func TestInitNeverBlocksWithoutATerminal(t *testing.T) {
+	t.Parallel()
+	dir := project(t, nil)
+	r := sokrat(t, dir, nil, "init")
+	mustCode(t, r, 2)
+	mustContain(t, "stderr", r.Stderr, "--file PATH or --yes")
+	mustCode(t, sokrat(t, dir, nil, "init", "--yes"), 0)
+	if _, err := os.Stat(filepath.Join(dir, "abbreviations.tex")); err != nil {
+		t.Fatal("--yes did not create the default list")
+	}
+}
+
+func TestInitRefusesToOverwriteAndToTouchForeignFiles(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"plain.tex": "text\n", ".sokrat.toml": "language = \"en\"\n"})
+	r := sokrat(t, dir, nil, "init", "--file", "a.tex")
+	mustCode(t, r, 2)
+	mustContain(t, "stderr", r.Stderr, "already exists", "--force")
+	mustCode(t, sokrat(t, dir, nil, "init", "--force", "--file", "plain.tex"), 3)
+	if got := read(t, filepath.Join(dir, "plain.tex")); got != "text\n" {
+		t.Fatalf("plain.tex was modified: %q", got)
+	}
+	if got := read(t, filepath.Join(dir, ".sokrat.toml")); got != "language = \"en\"\n" {
+		t.Fatalf("config changed by a refused run: %q", got)
 	}
 }

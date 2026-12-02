@@ -36,6 +36,7 @@ type Config struct {
 	Sort               Sort     `toml:"sort"`
 	Format             Format   `toml:"format"`
 	Update             Update   `toml:"update"`
+	Init               Init     `toml:"init"`
 	Watch              Watch    `toml:"watch"`
 }
 
@@ -45,6 +46,18 @@ type Watch struct {
 	Delay time.Duration `toml:"delay"`
 	// PollInterval is how often files are checked for changes.
 	PollInterval time.Duration `toml:"poll_interval"`
+}
+
+// Init holds what `sokrat init` writes.
+type Init struct {
+	// Extension is the required file name ending of the list file.
+	Extension string `toml:"extension"`
+	// DefaultFile is the path offered when no list is found.
+	DefaultFile string `toml:"default_file"`
+	// ListTemplate is the content of a new list file; <environment> is replaced.
+	ListTemplate string `toml:"list_template"`
+	// ConfigHeader is the comment block at the top of a new project config.
+	ConfigHeader string `toml:"config_header"`
 }
 
 // Update says where releases come from for the update command.
@@ -247,6 +260,9 @@ func (c *Config) Validate() error {
 	if len(c.UsageCommands) == 0 {
 		return errors.New("usage_commands must not be empty: check would report every acronym as unused")
 	}
+	if err := c.Init.validate(); err != nil {
+		return err
+	}
 	if len(c.ConfigFiles) == 0 {
 		return errors.New("config_files must not be empty")
 	}
@@ -279,3 +295,22 @@ func ValidURL(raw string) error {
 	}
 	return fmt.Errorf("%q must be an https URL (http only for loopback)", raw)
 }
+
+func (i Init) validate() error {
+	if !strings.HasPrefix(i.Extension, ".") || len(i.Extension) < 2 {
+		return errors.New("init.extension must start with a dot, for example \".tex\"")
+	}
+	if !strings.HasSuffix(i.DefaultFile, i.Extension) {
+		return errors.New("init.default_file must end with init.extension")
+	}
+	if !strings.Contains(i.ListTemplate, EnvironmentPlaceholder) {
+		return errors.New("init.list_template must contain " + EnvironmentPlaceholder)
+	}
+	if i.ConfigHeader == "" {
+		return errors.New("init.config_header must not be empty")
+	}
+	return nil
+}
+
+// EnvironmentPlaceholder is replaced by the environment name in init.list_template.
+const EnvironmentPlaceholder = "<environment>"

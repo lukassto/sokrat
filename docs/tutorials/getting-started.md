@@ -25,7 +25,23 @@ For an installed release this prints the version, the commit and the build date.
 
 ## 2. How do I tell sokrat where the list is?
 
-If the project has one list, you can skip this step: sokrat searches `**/*.tex` for files with an `acronym` environment. A config file makes the choice explicit. Create `sokrat.toml` (or `.sokrat.toml`) next to `main.tex`:
+Run `sokrat init` in the project directory and give it the path of the `.tex` file that holds, or should hold, the list:
+
+```sh
+sokrat init --file abbreviation.tex
+```
+
+```
+abbreviation.tex: using the existing acronym list (2 entries)
+.sokrat.toml: written
+next steps:
+  sokrat add eu EU "European Union"   add an entry in its place
+  sokrat sort                         sort abbreviation.tex
+  sokrat check                        find unused and undefined acronyms
+  sokrat doctor                       check the setup
+```
+
+Without `--file`, on a terminal, it asks for the path and offers the list it finds. A file that does not exist is created with an empty list. An existing file is never changed, and one without an `acronym` environment is refused. The result is a `.sokrat.toml` like this one, which you can also write by hand:
 
 ```toml
 files = ["abbreviation.tex"]
@@ -40,7 +56,7 @@ sokrat doctor
 ```
 
 ```
-ok   config: sokrat.toml
+ok   config: .sokrat.toml
 ok   language: en
 ok   version: 0.1.0
 ok   abbreviation.tex: 2 entries, sorted

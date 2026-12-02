@@ -15,6 +15,7 @@ import (
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/cli"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
+	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/prompt"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/update"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/watch"
 )
@@ -58,6 +59,7 @@ func main() {
 		Arch:   runtime.GOARCH,
 		Exe:    exe,
 		Ctx:    ctx,
+		Prompt: prompt.New(os.Stdin, os.Stdout, prompt.IsTerminal(os.Stdin)),
 		Clock:  watch.RealClock{},
 	})
 	stop()

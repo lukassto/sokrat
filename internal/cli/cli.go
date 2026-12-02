@@ -23,6 +23,7 @@ import (
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/lists"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/messages"
+	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/prompt"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/update"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/version"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/watch"
@@ -48,6 +49,8 @@ type Env struct {
 	// Ctx ends the watch command, Clock is its time source.
 	Ctx   context.Context
 	Clock watch.Clock
+	// Prompt asks questions for the init command.
+	Prompt prompt.Prompter
 	// HTTP, OS, Arch and Exe serve the update command.
 	HTTP update.HTTP
 	// Exec runs the provenance tool of the update command.
@@ -92,7 +95,7 @@ func Run(env Env) int {
 	case "-h", "--help", "help":
 		fmt.Fprintln(env.Stdout, a.msg.Text("cli.usage.main"))
 		return ExitOK
-	case "sort", "add", "check", "config", "version", "doctor", "update", "watch":
+	case "sort", "add", "check", "config", "version", "doctor", "update", "watch", "init":
 	default:
 		fmt.Fprintln(env.Stderr, a.msg.Text("err.unknown_command", "name", cmd))
 		return ExitUsage
@@ -105,6 +108,7 @@ func Run(env Env) int {
 	fset.StringVar(&c.lang, "lang", "", a.msg.Text("cli.flag.lang"))
 	var (
 		checkOnly, showDiff, updateCheck bool
+		yes, force                       bool
 		file, root                       string
 		delay                            time.Duration
 		delaySet                         bool
@@ -115,6 +119,10 @@ func Run(env Env) int {
 		fset.BoolVar(&showDiff, "diff", false, a.msg.Text("cli.flag.diff"))
 	case "add":
 		fset.StringVar(&file, "file", "", a.msg.Text("cli.flag.file"))
+	case "init":
+		fset.StringVar(&file, "file", "", a.msg.Text("cli.flag.init_file"))
+		fset.BoolVar(&yes, "yes", false, a.msg.Text("cli.flag.yes"))
+		fset.BoolVar(&force, "force", false, a.msg.Text("cli.flag.force"))
 	case "watch":
 		fset.DurationVar(&delay, "delay", -1, a.msg.Text("cli.flag.delay"))
 	case "update":
@@ -181,6 +189,8 @@ func Run(env Env) int {
 			return ExitUsage
 		}
 		return a.watch(args, delay, delaySet)
+	case "init":
+		return a.initProject(file, c.lang, yes, force)
 	case "doctor":
 		return a.doctor()
 	case "update":

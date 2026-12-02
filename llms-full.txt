@@ -59,18 +59,20 @@ With Go: `go install github.com/lukassto/latex-acronym-automatic-sorter-test/cmd
 ## Quick start
 
 ```sh
+sokrat init --file chapters/abbreviation.tex # point sokrat at the .tex file with your list (created if missing)
 sokrat sort                                  # sort the files named in the config
 sokrat add eu EU "European Union"            # add one entry, in its place
 sokrat sort --check                          # exit 1 if a file is not sorted (CI, pre-commit)
 sokrat check                                 # unused and undefined acronyms in the project
 ```
 
-Put a `.sokrat.toml` next to your `main.tex` to tell sokrat where the list lives. See [Getting started](docs/tutorials/getting-started.md).
+`sokrat init` writes a `.sokrat.toml` next to your `main.tex` that names the list file. Without `--file` it asks for the path, or offers the list it finds. See [Getting started](docs/tutorials/getting-started.md).
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
+| `sokrat init [--file PATH]` | Set the project up: create the list file if needed and write `.sokrat.toml` that names it. |
 | `sokrat sort [files...]` | Sort the entries and set the width argument. `--check` only reports, `--diff` shows the change. |
 | `sokrat add <key> <short> <long>` | Add one entry to the list and keep it sorted. `--file` picks the file. |
 | `sokrat check [--root DIR]` | Report acronyms that are defined but unused, or used but undefined. |
@@ -159,6 +161,7 @@ A command line tool that sorts the acronym list (the `acronym` package: `\acro`,
 | Before you commit | `sokrat sort --check` |
 | The list is not sorted | `sokrat sort` |
 | You introduced a new acronym | `sokrat add <key> <short> <long>`, then use it as `\ac{<key>}` |
+| A project has no config yet | `sokrat init --file <path>.tex` (never plain `sokrat init`: it may ask a question) |
 | Something behaves oddly or nothing is found | `sokrat doctor` |
 | You want to know which settings apply | `sokrat config` |
 
@@ -235,7 +238,23 @@ For an installed release this prints the version, the commit and the build date.
 
 ## 2. How do I tell sokrat where the list is?
 
-If the project has one list, you can skip this step: sokrat searches `**/*.tex` for files with an `acronym` environment. A config file makes the choice explicit. Create `sokrat.toml` (or `.sokrat.toml`) next to `main.tex`:
+Run `sokrat init` in the project directory and give it the path of the `.tex` file that holds, or should hold, the list:
+
+```sh
+sokrat init --file abbreviation.tex
+```
+
+```
+abbreviation.tex: using the existing acronym list (2 entries)
+.sokrat.toml: written
+next steps:
+  sokrat add eu EU "European Union"   add an entry in its place
+  sokrat sort                         sort abbreviation.tex
+  sokrat check                        find unused and undefined acronyms
+  sokrat doctor                       check the setup
+```
+
+Without `--file`, on a terminal, it asks for the path and offers the list it finds. A file that does not exist is created with an empty list. An existing file is never changed, and one without an `acronym` environment is refused. The result is a `.sokrat.toml` like this one, which you can also write by hand:
 
 ```toml
 files = ["abbreviation.tex"]
@@ -250,7 +269,7 @@ sokrat doctor
 ```
 
 ```
-ok   config: sokrat.toml
+ok   config: .sokrat.toml
 ok   language: en
 ok   version: 0.1.0
 ok   abbreviation.tex: 2 entries, sorted
@@ -325,6 +344,24 @@ The flag wins over the environment variable, the environment variable wins over 
 ## How are file arguments resolved?
 
 Paths on the command line are relative to the working directory. Names in `files` of the config are relative to the directory of the config file. The config file is searched upward from the working directory, so a command run in `chapters/` still finds `sokrat.toml` in the parent.
+
+## init
+
+```
+sokrat init [--file PATH] [--yes] [--force]
+```
+
+Sets the project in the working directory up. It needs the path of the `.tex` file that holds the acronym list:
+
+1. `--file PATH`, if given.
+2. On a terminal, the answer to the question "Path of the .tex file with your acronym list [default]". The default is the first list that sokrat finds in the project, otherwise `init.default_file` (`abbreviations.tex`). An empty answer takes the default.
+3. Without a terminal, or with `--yes`, the list that is found, or with `--yes` the default path. Without a terminal, without `--file`, without `--yes` and without a list in the project it stops with exit code 2 and never waits for input.
+
+If the file does not exist it is created, with its directories, from `init.list_template`: an empty `acronym` environment. If it exists it is not changed. A file without an acronym environment is refused (exit code 3). Then `.sokrat.toml` is written with `files = ["<path>"]` and a short comment header from `init.config_header`. `--lang` is also written as `language`. An existing config is not overwritten (exit code 2) unless you pass `--force`; `--force` also allows a list path outside the working directory. The path must end with `init.extension` (`.tex`). Nothing is written when a check fails.
+
+```sh
+sokrat init --file chapters/abbreviation.tex
+```
 
 ## sort
 
@@ -485,6 +522,15 @@ The default `sort.fold` maps `ä` `ö` `ü` to `a` `o` `u`, `ß` to `ss`, `é` `
 | `watch.delay` | `"30s"` | Quiet time after the last change before a file is sorted. Must not be negative. |
 | `watch.poll_interval` | `"1s"` | How often files are checked for changes. Must be positive. |
 
+`[init]` is for `sokrat init`. See [init](cli.md#init).
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `init.extension` | `".tex"` | The list file must end with this. |
+| `init.default_file` | `"abbreviations.tex"` | The path offered when no list is found. |
+| `init.list_template` | a comment line and an empty environment | Content of a new list file. `<environment>` is replaced by `environment`. Must contain `<environment>`. |
+| `init.config_header` | two comment lines | Comment block at the top of the written `.sokrat.toml`. |
+
 ## What does a complete example look like?
 
 ```toml
@@ -534,6 +580,7 @@ The same codes apply to every command, so a CI step can rely on 1 meaning "fix y
 
 | Command | 0 | 1 | 2 | 3 |
 | --- | --- | --- | --- | --- |
+| `init` | project set up | not used | bad flag, config exists, path outside or wrong extension, nothing to ask | the file has no acronym environment, unreadable file, write error |
 | `sort` | done or already sorted | `--check` or `--diff` would change a file | bad flag, bad config, no list found | unreadable, no environment, parse error, write error |
 | `add` | entry added | not used | bad arguments, duplicate key, no single target | unreadable, no environment, parse error, write error |
 | `check` | clean | findings | bad flag, bad config | unreadable file, a list does not parse |

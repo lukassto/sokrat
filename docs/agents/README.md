@@ -14,6 +14,7 @@ A command line tool that sorts the acronym list (the `acronym` package: `\acro`,
 | Before you commit | `sokrat sort --check` |
 | The list is not sorted | `sokrat sort` |
 | You introduced a new acronym | `sokrat add <key> <short> <long>`, then use it as `\ac{<key>}` |
+| A project has no config yet | `sokrat init --file <path>.tex` (never plain `sokrat init`: it may ask a question) |
 | Something behaves oddly or nothing is found | `sokrat doctor` |
 | You want to know which settings apply | `sokrat config` |
 

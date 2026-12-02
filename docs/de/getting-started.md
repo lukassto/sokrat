@@ -23,7 +23,23 @@ sokrat version
 
 ## 2. Wie sage ich sokrat, wo die Liste liegt?
 
-Bei einer einzigen Liste kannst du diesen Schritt überspringen: sokrat sucht in `**/*.tex` nach Dateien mit einer `acronym`-Umgebung. Eine Konfigurationsdatei macht die Wahl ausdrücklich. Lege `sokrat.toml` (oder `.sokrat.toml`) neben `main.tex` an:
+Starte `sokrat init` im Projektverzeichnis und gib den Pfad der `.tex`-Datei an, die die Liste enthält oder enthalten soll:
+
+```sh
+sokrat init --file abbreviation.tex
+```
+
+```
+abbreviation.tex: vorhandene Akronymliste wird verwendet (2 Einträge)
+.sokrat.toml: geschrieben
+Nächste Schritte:
+  sokrat add eu EU "Europäische Union"   Eintrag an der richtigen Stelle hinzufügen
+  sokrat sort                            abbreviation.tex sortieren
+  sokrat check                           ungenutzte und undefinierte Akronyme finden
+  sokrat doctor                          die Einrichtung prüfen
+```
+
+Ohne `--file` fragt es im Terminal nach dem Pfad und schlägt die gefundene Liste vor. Eine fehlende Datei wird mit einer leeren Liste angelegt. Eine vorhandene Datei wird nie verändert, und eine ohne `acronym`-Umgebung wird abgelehnt. Das Ergebnis ist eine `.sokrat.toml` wie diese, die du auch von Hand schreiben kannst:
 
 ```toml
 files = ["abbreviation.tex"]
@@ -39,7 +55,7 @@ sokrat doctor
 ```
 
 ```
-ok   Config: sokrat.toml
+ok   Config: .sokrat.toml
 ok   Sprache: de
 ok   Version: 0.1.0
 ok   abbreviation.tex: 2 Einträge, sortiert

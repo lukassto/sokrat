@@ -8,7 +8,7 @@ Two readers use these docs. If you are an agent that uses sokrat in a LaTeX proj
 
 - [Agent guide](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/agents/README.md): which command to run when, exit codes to rely on, how to read check output, safe flags.
 - [Exit codes](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/reference/exit-codes.md): the codes of every command.
-- [Command line](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/reference/cli.md): all commands and flags.
+- [Command line](https://github.com/lukassto/latex-acronym-automatic-sorter-test/blob/main/docs/reference/cli.md): all commands and flags, including `sokrat init --file PATH` to set a project up.
 
 ## Getting started
 

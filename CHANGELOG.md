@@ -2,6 +2,13 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.1.0 (2026-12-02)
+
+
+### Features
+
+* rewrite as sokrat in Go with sort, add, check, doctor, update and watch ([#1](https://github.com/lukassto/latex-acronym-automatic-sorter-test/issues/1)) ([ce12770](https://github.com/lukassto/latex-acronym-automatic-sorter-test/commit/ce12770d1a1b9f3cae3b1fdbf2ff1a9f3de5e13a))
+
 ## [Unreleased]
 
 ### Added

@@ -1,64 +1,92 @@
 # Getting started
 
-This walks through a thesis with an `acronym` list from install to a CI check.
+This walks through a thesis with an `acronym` list, from install to a CI check. Every command and output below was run against the sample project in `testdata/project`.
 
-## 1. Install
+## What do I need?
 
-Follow the install steps in the [README](../../README.md#install), then check:
+A LaTeX project that lists its acronyms in an `acronym` environment, for example:
+
+```latex
+\begin{acronym}[ECoJ]\itemsep0pt
+	\acro{ecoj}[ECoJ]{European Court of Justice}
+	\acro{eu}[EU]{European Union}
+\end{acronym}
+```
+
+## 1. How do I install it?
+
+Follow the install steps in the [README](../../README.md#install), then check that the binary runs:
 
 ```sh
 sokrat version
 ```
 
-## 2. Tell sokrat where the list is
+For an installed release this prints the version, the commit and the build date. A binary built from source prints `sokrat dev (none, unknown)`. Other ways to install, update and verify are in [Install, update and verify](../how-to/update-and-verify.md).
 
-Create `.sokrat.yml` next to `main.tex`:
+## 2. How do I tell sokrat where the list is?
 
-```yaml
-files:
-  - chapters/abbreviation.tex
+If the project has one list, you can skip this step: sokrat searches `**/*.tex` for files with an `acronym` environment. A config file makes the choice explicit. Create `sokrat.toml` (or `.sokrat.toml`) next to `main.tex`:
+
+```toml
+files = ["abbreviation.tex"]
 ```
 
-Everything else uses the defaults. Run `sokrat config` to see the full effective configuration.
+File names in `files` are relative to the config file. Everything else uses the defaults. `sokrat config` prints the effective configuration, the [configuration reference](../reference/config.md) explains every key.
 
-## 3. Sort
+## 3. How do I check that everything is in place?
 
 ```sh
-sokrat sort --diff     # preview
-sokrat sort            # write
+sokrat doctor
 ```
 
-Entries are ordered by short form, and `\begin{acronym}[...]` gets the width of the longest short form. Anything else in the file is left alone.
+```
+ok   config: sokrat.toml
+ok   language: en
+ok   version: 0.1.0
+ok   abbreviation.tex: 2 entries, sorted
+4 ok, 0 warnings, 0 failures
+```
 
-## 4. Add an entry
+Without a config file the first line is a warning, and a development build warns about its version. Warnings give exit code 1, failures exit code 3.
+
+## 4. How do I sort the list?
+
+Preview first, then write:
 
 ```sh
-sokrat add ecoj ECoJ "European Court of Justice"
+sokrat sort --diff
+sokrat sort
 ```
 
-The entry lands in its sorted position.
+`--diff` shows what would change and writes nothing. `sort` orders the entries by short form, sets the width argument of `\begin{acronym}[...]` to the longest short form and leaves everything else in the file alone. Details are in [How sorting works](../explanation/how-sorting-works.md).
 
-## 5. Check usage
+## 5. How do I add an entry?
+
+```sh
+sokrat add db DB Database
+```
+
+```
+abbreviation.tex: added "db" (DB), 3 entries
+```
+
+The entry lands in its sorted position. `add` needs exactly one list file, either through `files`, because only one list was found, or with `--file`. A key that exists already is refused with exit code 2.
+
+## 6. How do I find unused and undefined acronyms?
 
 ```sh
 sokrat check
 ```
 
-It scans the files from `scan.include` for `\ac`, `\acs`, `\acl`, `\acf` and the other commands in `usage_commands`, and reports acronyms that are defined but unused, and keys that are used but not defined.
-
-## 6. Automate
-
-As a pre-commit hook:
-
-```yaml
-- repo: local
-  hooks:
-    - id: sokrat
-      name: sokrat
-      entry: sokrat sort --check
-      language: system
-      files: \.tex$
-      pass_filenames: false
+```
+abbreviation.tex:5: unused acronym "db"
+1 unused, 0 undefined, 0 duplicate
 ```
 
-In CI, run `sokrat sort --check && sokrat check`. Both exit with 1 when they find something, see [exit codes](../reference/exit-codes.md).
+The first line goes to standard output, the summary to standard error. `check` reads every file matched by `scan.include`, collects the definitions and the uses (`\ac`, `\acs`, `\acl` and the other `usage_commands`) and compares them. It exits with 1 when it finds something. Run it from the project root, or pass `--root`, see [Troubleshooting](../troubleshooting.md#check-reports-an-acronym-as-undefined-but-it-is-defined).
+
+## 7. How do I automate it?
+
+- While you write: [Sort automatically while you write](../how-to/auto-sort-watch.md).
+- On every commit: [Use sokrat as a pre-commit hook](../how-to/pre-commit.md).
+- On every push: [Use sokrat in CI](../how-to/ci.md).

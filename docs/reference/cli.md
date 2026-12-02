@@ -4,14 +4,20 @@
 sokrat [global flags] <command> [flags] [arguments]
 ```
 
+Global flags may stand before or after the command. Run `sokrat help` for the command list and `sokrat <command> -h` for the flags of one command.
+
 ## Global flags
 
 | Flag | Environment | Meaning |
 | --- | --- | --- |
-| `--config FILE` | `SOKRAT_CONFIG` | Use this config file instead of searching for `.sokrat.yml`. |
+| `--config FILE` | `SOKRAT_CONFIG` | Use this config file instead of searching for one. |
 | `--lang en\|de\|ru` | `SOKRAT_LANG` | Language of messages. Overrides `language` in the config. |
 
-The flag wins over the environment variable, the environment variable wins over the config file.
+The flag wins over the environment variable, the environment variable wins over the config file, see [Messages and languages](messages-and-languages.md).
+
+## How are file arguments resolved?
+
+Paths on the command line are relative to the working directory. Names in `files` of the config are relative to the directory of the config file. The config file is searched upward from the working directory, so a command run in `chapters/` still finds `sokrat.toml` in the parent.
 
 ## sort
 
@@ -19,10 +25,12 @@ The flag wins over the environment variable, the environment variable wins over 
 sokrat sort [--check] [--diff] [files...]
 ```
 
-Sorts the acronym entries of each file and sets the width argument. Without files, the `files` list of the config is used.
+Sorts the entries of each file and sets the width argument. Without file arguments it uses `files` from the config, and without that every file with an acronym environment that the scan finds.
 
 - `--check`: change nothing, exit 1 if any file would change.
-- `--diff`: print the change as a unified diff instead of writing it. Combined with `--check`, nothing is written either.
+- `--diff`: print the change as a unified diff and write nothing. The exit code is 1 if a file would change.
+
+A file without an acronym environment, or with a list that cannot be parsed, is an error (exit 3), also when it was found by scanning. See [File format](file-format.md).
 
 ## add
 
@@ -30,7 +38,7 @@ Sorts the acronym entries of each file and sets the width argument. Without file
 sokrat add [--file FILE] <key> <short> <long>
 ```
 
-Adds an entry and writes the file sorted. Without `--file`, the first file in `files` is used. A key that already exists is an error.
+Adds an entry and writes the file sorted. The target is `--file`, else the single entry of `files`, else the single list the scan finds. With several candidates it refuses and asks for `--file`. A key that exists already is an error (exit 2).
 
 ## check
 
@@ -38,10 +46,37 @@ Adds an entry and writes the file sorted. Without `--file`, the first file in `f
 sokrat check [--root DIR]
 ```
 
-Reads the definitions from `files`, scans the files matched by `scan.include` (minus `scan.exclude`) under `--root` (default: the current directory), and reports:
+Scans the files matched by `scan.include` (minus `scan.exclude`) below `--root` (default: the working directory), collects the definitions of every file with an acronym environment and the uses of all `usage_commands`, and reports:
 
-- defined but unused acronyms,
-- used but undefined keys.
+- `duplicate key`: a key defined twice, with the place of the first definition,
+- `undefined acronym`: used, but never defined,
+- `unused acronym`: defined, but never used.
+
+Findings go to standard output as `file:line: message`, the summary line to standard error. Comments are ignored. Definitions are read from the scanned files only, so run `check` from the project root or pass `--root`.
+
+## watch
+
+```
+sokrat watch [--delay DURATION] [files...]
+```
+
+Watches the list files (the given ones, `files` from the config, or the ones found) and sorts a file once it has been unchanged for `watch.delay` (`--delay` overrides it, for example `--delay 2m`). Every change restarts the wait. A file that cannot be parsed is reported and tried again after its next change. The command runs in the foreground until Ctrl-C, which ends it with exit code 0. See [Sort automatically while you write](../how-to/auto-sort-watch.md).
+
+## doctor
+
+```
+sokrat doctor
+```
+
+Checks the setup and prints one line per check: the config file in use, the message language, the version, and for every list found whether it is readable, parseable and sorted. Exit 0 if everything is fine, 1 with warnings (no config file, a development build, an unsorted list, no list found), 3 if a list cannot be read or parsed.
+
+## update
+
+```
+sokrat update [--check]
+```
+
+Looks up the latest release of `update.repo`, downloads the archive for this platform, verifies its SHA-256 against `checksums.txt` and replaces the running binary in one rename. `--check` only reports and exits 1 if a newer release exists. A development build cannot be compared and exits 1 with a hint. A failed request, a checksum mismatch or a missing archive for the platform exits 3. See [Install, update and verify](../how-to/update-and-verify.md).
 
 ## config
 
@@ -50,30 +85,6 @@ sokrat config
 ```
 
 Prints the effective configuration after merging the defaults and the config file.
-
-## watch
-
-```
-sokrat watch [--delay DURATION] [files...]
-```
-
-Watches the list files (the given ones, `files` from the config, or the ones that are found) and sorts a file once it has stayed unchanged for `watch.delay` (default 30 seconds, for example `--delay 2m`). Every new change restarts the wait, so a list you are still editing is left alone. A file that cannot be parsed is reported and tried again after its next change. The command runs in the foreground until Ctrl-C and starts no background service.
-
-## doctor
-
-```
-sokrat doctor
-```
-
-Checks the setup: which config is in use, the message language, the version, and every acronym list that was found (readable, parseable, sorted). Prints one line per check. Exit 0 when everything is fine, 1 with warnings (for example no `.sokrat.yml`, a development build or an unsorted list), 3 when a list cannot be read or parsed.
-
-## update
-
-```
-sokrat update [--check]
-```
-
-Looks up the latest release of `update.repo`, downloads the archive for this platform, verifies its SHA-256 against the release's `checksums.txt` and replaces the running binary in one rename. `--check` only reports and exits 1 when a newer release exists. A development build cannot be compared and prints a hint. `update` verifies the checksum only. To verify the build provenance too, install with `scripts/install.sh`, which also checks the attestation with `gh`.
 
 ## version
 

@@ -9,6 +9,8 @@ extend-exclude = [
   "**/testdata/**",
   # German and Russian texts are checked by people, typos only knows English.
   "README.de.md",
+  "docs/de/",
+  "docs/ru/",
   "README.ru.md",
   "internal/messages/de.yml",
   "internal/messages/ru.yml",
@@ -27,3 +29,6 @@ newacro = "newacro"
 acrodef = "acrodef"
 uber = "uber"
 Bund = "Bund"
+ue = "ue"
+ae = "ae"
+oe = "oe"

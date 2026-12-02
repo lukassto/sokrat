@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/lukassto/sokrat/compare/v0.1.0...v0.1.1) (2026-12-02)
+
+
+### Bug fixes
+
+* **security:** verify provenance by signer workflow, not by tag ref ([#7](https://github.com/lukassto/sokrat/issues/7)) ([07de3ab](https://github.com/lukassto/sokrat/commit/07de3ab395a862f9142d7a77e39e7a9715c9bc05))
+
 ## 0.1.0 (2026-12-02)
 
 

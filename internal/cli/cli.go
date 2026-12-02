@@ -50,6 +50,8 @@ type Env struct {
 	Clock watch.Clock
 	// HTTP, OS, Arch and Exe serve the update command.
 	HTTP update.HTTP
+	// Exec runs the provenance tool of the update command.
+	Exec update.Exec
 	OS   string
 	Arch string
 	Exe  string
@@ -130,8 +132,17 @@ func Run(env Env) int {
 		return ExitUsage
 	}
 
-	cfg, found, err := config.Load(env.FS, env.Cwd, c.configPath)
+	cfg, found, err := config.LoadWith(env.FS, config.Options{Dir: env.Cwd, Path: c.configPath, Getenv: env.Getenv})
 	if err != nil {
+		// The config could not be read, so only the flag and the environment can pick the language.
+		if cat, lerr := messages.New(messages.Resolve(c.lang, "", env.Getenv)); lerr == nil {
+			a.msg = cat
+		}
+		if errors.Is(err, config.ErrUpdateInProjectFile) {
+			def, _ := config.Defaults()
+			fmt.Fprintln(env.Stderr, a.msg.Text("err.update_in_project", "error", err.Error(), "user", config.UserConfigHint(def)))
+			return ExitUsage
+		}
 		fmt.Fprintln(env.Stderr, a.msg.Text("err.config", "error", err.Error()))
 		return ExitUsage
 	}
@@ -331,7 +342,7 @@ func (a *app) doctor() int {
 
 func (a *app) update(checkOnly bool) int {
 	u := &update.Updater{
-		Cfg: a.cfg.Update, HTTP: a.env.HTTP, OS: a.env.OS, Arch: a.env.Arch, Current: version.Version, Exe: a.env.Exe,
+		Cfg: a.cfg.Update, HTTP: a.env.HTTP, OS: a.env.OS, Arch: a.env.Arch, Current: version.Version, Exe: a.env.Exe, Exec: a.env.Exec,
 	}
 	st, err := u.Check()
 	switch {
@@ -348,16 +359,29 @@ func (a *app) update(checkOnly bool) int {
 		fmt.Fprintln(a.env.Stdout, a.msg.Text("update.available", "current", st.Current, "latest", st.Latest))
 		return ExitFindings
 	}
-	switch err := u.Apply(st); {
+	fmt.Fprintln(a.env.Stdout, a.msg.Text("update.source", "host", sourceHost(a.cfg.Update.DownloadURL), "repo", a.cfg.Update.Repo, "latest", st.Latest))
+	out, err := u.Apply(st)
+	switch {
 	case errors.Is(err, update.ErrChecksum):
 		fmt.Fprintln(a.env.Stderr, a.msg.Text("update.checksum", "latest", st.Latest))
 		return ExitIO
 	case errors.Is(err, update.ErrNoAsset):
 		fmt.Fprintln(a.env.Stderr, a.msg.Text("update.no_asset", "os", a.env.OS, "arch", a.env.Arch))
 		return ExitIO
+	case errors.Is(err, update.ErrAttestation):
+		fmt.Fprintln(a.env.Stderr, a.msg.Text("update.attestation_failed", "error", err.Error()))
+		return ExitIO
+	case errors.Is(err, update.ErrNoAttestationTool):
+		fmt.Fprintln(a.env.Stderr, a.msg.Text("update.no_attestation_tool", "tool", a.cfg.Update.AttestationTool))
+		return ExitIO
 	case err != nil:
 		fmt.Fprintln(a.env.Stderr, a.msg.Text("update.failed", "error", err.Error()))
 		return ExitIO
+	}
+	if out.Attested {
+		fmt.Fprintln(a.env.Stdout, a.msg.Text("update.verified", "tool", a.cfg.Update.AttestationTool))
+	} else {
+		fmt.Fprintln(a.env.Stderr, a.msg.Text("update.unverified", "tool", a.cfg.Update.AttestationTool))
 	}
 	fmt.Fprintln(a.env.Stdout, a.msg.Text("update.done", "current", st.Current, "latest", st.Latest, "path", a.env.Exe))
 	return ExitOK

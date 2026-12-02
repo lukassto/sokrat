@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"net/url"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -24,6 +25,8 @@ var defaultsTOML []byte
 type Config struct {
 	Language           string   `toml:"language"`
 	ConfigFiles        []string `toml:"config_files"`
+	UserConfigHome     string   `toml:"user_config_home"`
+	UserConfigFile     string   `toml:"user_config_file"`
 	Package            string   `toml:"package"`
 	Files              []string `toml:"files"`
 	Scan               Scan     `toml:"scan"`
@@ -52,6 +55,12 @@ type Update struct {
 	Binary        string `toml:"binary"`
 	AssetTemplate string `toml:"asset_template"`
 	Checksums     string `toml:"checksums"`
+	// AttestationTool is the program that verifies build provenance.
+	AttestationTool string `toml:"attestation_tool"`
+	// AttestationArgs are its arguments; {file}, {repo} and {version} are filled in.
+	AttestationArgs []string `toml:"attestation_args"`
+	// RequireAttestation turns a missing AttestationTool into an error.
+	RequireAttestation bool `toml:"require_attestation"`
 }
 
 // Scan selects the sources that are read.
@@ -95,16 +104,48 @@ func decode(data []byte, into *Config, name string) (*Config, error) {
 	return into, nil
 }
 
-// Load reads the defaults and applies the file at path on top. An empty path
-// means: search for the project file upward from dir. found is the path that
-// was applied, empty when only defaults are in effect.
+// ErrUpdateInProjectFile means a config file found by the upward search sets
+// the [update] table. That table decides where binaries are downloaded from,
+// so an untrusted project must not control it.
+var ErrUpdateInProjectFile = errors.New("the [update] table is not allowed in a discovered project config")
+
+// Options says where to look for configuration files.
+type Options struct {
+	// Dir is where the upward search for the project file starts.
+	Dir string
+	// Path names a config file explicitly (from --config or SOKRAT_CONFIG).
+	// An explicit file may set [update]; a discovered one may not.
+	Path string
+	// Getenv looks up environment variables (XDG_CONFIG_HOME and HOME). Nil means no user config.
+	Getenv func(string) string
+}
+
+// Load reads the defaults and applies the project file on top, without a
+// user-level config. See [LoadWith].
 func Load(fsys fsx.FS, dir, path string) (cfg *Config, found string, err error) {
+	return LoadWith(fsys, Options{Dir: dir, Path: path})
+}
+
+// LoadWith reads the defaults, then the user-level config, then the explicit
+// or discovered project file. found is the project file that was applied,
+// empty when there is none.
+func LoadWith(fsys fsx.FS, o Options) (cfg *Config, found string, err error) {
 	cfg, err = Defaults()
 	if err != nil {
 		return nil, "", err
 	}
-	if path == "" {
-		path = search(fsys, dir, cfg.ConfigFiles)
+	if user := userConfigPath(cfg, o.Getenv); user != "" {
+		if data, rerr := fsys.ReadFile(user); rerr == nil {
+			if _, err = decode(data, cfg, user); err != nil {
+				return nil, "", err
+			}
+		} else if !errors.Is(rerr, fs.ErrNotExist) {
+			return nil, "", rerr
+		}
+	}
+	path, explicit := o.Path, o.Path != ""
+	if !explicit {
+		path = search(fsys, o.Dir, cfg.ConfigFiles)
 	}
 	if path == "" {
 		return cfg, "", cfg.Validate()
@@ -113,10 +154,35 @@ func Load(fsys fsx.FS, dir, path string) (cfg *Config, found string, err error) 
 	if err != nil {
 		return nil, "", err
 	}
-	if _, err = decode(data, cfg, path); err != nil {
-		return nil, "", err
+	md, err := toml.Decode(string(data), cfg)
+	if err != nil {
+		return nil, "", fmt.Errorf("%s: %w", path, err)
+	}
+	if un := md.Undecoded(); len(un) > 0 {
+		return nil, "", fmt.Errorf("%s: unknown key %q", path, un[0].String())
+	}
+	if !explicit && md.IsDefined("update") {
+		return nil, "", fmt.Errorf("%s: %w", path, ErrUpdateInProjectFile)
 	}
 	return cfg, path, cfg.Validate()
+}
+
+// UserConfigHint returns where the user-level config lives, for messages.
+func UserConfigHint(cfg *Config) string {
+	return filepath.Join(cfg.UserConfigHome, cfg.UserConfigFile)
+}
+
+func userConfigPath(cfg *Config, getenv func(string) string) string {
+	if getenv == nil || cfg.UserConfigFile == "" {
+		return ""
+	}
+	if xdg := getenv("XDG_CONFIG_HOME"); xdg != "" {
+		return filepath.Join(xdg, cfg.UserConfigFile)
+	}
+	if home := getenv("HOME"); home != "" {
+		return filepath.Join(home, cfg.UserConfigHome, cfg.UserConfigFile)
+	}
+	return ""
 }
 
 func search(fsys fsx.FS, dir string, names []string) string {
@@ -166,12 +232,12 @@ func (c *Config) Validate() error {
 		return errors.New("watch.delay must not be negative and watch.poll_interval must be positive")
 	}
 	u := c.Update
-	if u.Repo == "" || u.Binary == "" || u.AssetTemplate == "" || u.Checksums == "" {
-		return errors.New("update.repo, binary, asset_template and checksums must not be empty")
+	if u.Repo == "" || u.Binary == "" || u.AssetTemplate == "" || u.Checksums == "" || u.AttestationTool == "" || len(u.AttestationArgs) == 0 {
+		return errors.New("update.repo, binary, asset_template, checksums, attestation_tool and attestation_args must not be empty")
 	}
 	for _, raw := range []string{u.APIURL, u.DownloadURL} {
-		if !secureURL(raw) {
-			return fmt.Errorf("update: %q must be an https URL (http only for loopback)", raw)
+		if err := ValidURL(raw); err != nil {
+			return fmt.Errorf("update: %w", err)
 		}
 	}
 	if !slices.Contains(c.DefinitionCommands, c.Format.DefinitionCommand) {
@@ -190,14 +256,26 @@ func (c *Config) Validate() error {
 	return nil
 }
 
-func secureURL(raw string) bool {
-	if strings.HasPrefix(raw, "https://") {
-		return true
+// loopbackHosts are the only hosts that may use plain http. This is a
+// security invariant, not a preference, so it is not configurable.
+var loopbackHosts = map[string]bool{"127.0.0.1": true, "localhost": true, "::1": true}
+
+// ValidURL accepts an https URL with a host, or an http URL whose host is
+// exactly a loopback name. User info, other schemes and empty hosts are refused.
+func ValidURL(raw string) error {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return fmt.Errorf("%q: %w", raw, err)
 	}
-	for _, p := range []string{"http://127.0.0.1", "http://localhost", "http://[::1]"} {
-		if strings.HasPrefix(raw, p) {
-			return true
-		}
+	switch {
+	case u.Host == "" || u.Hostname() == "":
+		return fmt.Errorf("%q has no host", raw)
+	case u.User != nil:
+		return fmt.Errorf("%q must not contain user info", raw)
+	case u.Scheme == "https":
+		return nil
+	case u.Scheme == "http" && loopbackHosts[u.Hostname()]:
+		return nil
 	}
-	return false
+	return fmt.Errorf("%q must be an https URL (http only for loopback)", raw)
 }

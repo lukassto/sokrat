@@ -3,6 +3,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"os"
 	"os/signal"
@@ -12,12 +13,25 @@ import (
 	"time"
 
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/cli"
+	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/config"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
+	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/update"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/watch"
 )
 
 // httpTimeout bounds every request of the update command.
 const httpTimeout = 60 * time.Second
+
+// maxRedirects bounds how many redirects the update client follows.
+const maxRedirects = 5
+
+// safeRedirect refuses redirects that leave https (except to loopback).
+func safeRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) >= maxRedirects {
+		return errors.New("too many redirects")
+	}
+	return config.ValidURL(req.URL.String())
+}
 
 func main() {
 	cwd, err := os.Getwd()
@@ -38,7 +52,8 @@ func main() {
 		Stderr: os.Stderr,
 		FS:     fsx.OS{},
 		Cwd:    cwd,
-		HTTP:   &http.Client{Timeout: httpTimeout},
+		HTTP:   &http.Client{Timeout: httpTimeout, CheckRedirect: safeRedirect},
+		Exec:   update.OSExec{},
 		OS:     runtime.GOOS,
 		Arch:   runtime.GOARCH,
 		Exe:    exe,

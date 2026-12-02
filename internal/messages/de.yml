@@ -98,4 +98,11 @@ watch.changed: "{path}: geändert, sortiere in {delay}, falls sie sich nicht ern
 watch.failed: "{path}: {error}"
 watch.stopped: "beendet"
 
+err.update_in_project: "{error}. Update-Einstellungen werden nur in der Benutzer-Config ({user}, unter $XDG_CONFIG_HOME oder deinem Home-Verzeichnis), in einer Datei mit --config oder SOKRAT_CONFIG oder in den eingebauten Standardwerten akzeptiert"
+update.source: "lade {latest} von {host} ({repo})"
+update.verified: "Build-Provenance mit {tool} geprüft"
+update.unverified: "Warnung: Build-Provenance wurde NICHT geprüft ({tool} nicht gefunden); nur die SHA-256-Prüfsumme wurde kontrolliert. {tool} installieren oder scripts/install.sh verwenden"
+update.attestation_failed: "Prüfung der Build-Provenance fehlgeschlagen, nichts wurde geändert: {error}"
+update.no_attestation_tool: "{tool} wird für die Prüfung der Build-Provenance gebraucht (update.require_attestation), wurde aber nicht gefunden; nichts wurde geändert"
+
 version.line: "sokrat {version} ({commit}, {date})"

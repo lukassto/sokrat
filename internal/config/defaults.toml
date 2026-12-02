@@ -10,6 +10,12 @@ language = "auto"
 # directory in this order (the first one found in a directory wins).
 config_files = [".sokrat.toml", "sokrat.toml"]
 
+# User-level config, merged under the project file: <user_config_home>/<user_config_file>
+# below $HOME, or <user_config_file> below $XDG_CONFIG_HOME when that is set.
+# Only the built-in defaults decide where it lives.
+user_config_home = ".config"
+user_config_file = "sokrat/config.toml"
+
 # Definition syntax. Only "acronym" is supported at the moment.
 package = "acronym"
 
@@ -77,6 +83,9 @@ newline = "auto"
 # Where "sokrat update" looks for releases: GitHub owner/name.
 repo = "lukassto/latex-acronym-automatic-sorter-test"
 # https only (plain http is accepted for loopback addresses, for tests).
+# The whole [update] table is honoured only in this file, in the user-level
+# config and in a file given with --config or SOKRAT_CONFIG, never in a
+# project file found by the upward search.
 api_url = "https://api.github.com"
 download_url = "https://github.com"
 # Name of the installed file inside the archive.
@@ -84,6 +93,16 @@ binary = "sokrat"
 # Archive name; {name}, {version}, {os} and {arch} are filled in.
 asset_template = "{name}_{version}_{os}_{arch}.tar.gz"
 checksums = "checksums.txt"
+# Build provenance check before the binary is replaced. The tool is looked up
+# on PATH; {file}, {repo} and {version} are filled in.
+attestation_tool = "gh"
+attestation_args = [
+  "attestation", "verify", "{file}", "--repo", "{repo}",
+  "--source-ref", "refs/tags/v{version}", "--deny-self-hosted-runners",
+]
+# true: refuse to update when the tool is missing. false: warn and continue
+# with the checksum check only.
+require_attestation = false
 
 [watch]
 # Quiet time after the last change before the list is sorted. A new change

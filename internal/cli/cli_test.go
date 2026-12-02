@@ -207,8 +207,8 @@ func TestDoctorExitCodes(t *testing.T) {
 
 func TestUpdateCheckWithUnreachableHost(t *testing.T) {
 	t.Parallel()
-	dir := project(t, map[string]string{".sokrat.toml": "[update]\napi_url = \"http://127.0.0.1:1\"\n"})
-	code, _, errOut := run(t, dir, nil, "update", "--check")
+	dir := project(t, map[string]string{"update.toml": "[update]\napi_url = \"http://127.0.0.1:1\"\n"})
+	code, _, errOut := run(t, dir, nil, "--config", filepath.Join(dir, "update.toml"), "update", "--check")
 	if code != ExitIO || !strings.Contains(errOut, "update failed") {
 		t.Fatalf("code=%d err=%q", code, errOut)
 	}
@@ -298,5 +298,17 @@ func TestSortFollowsSymlinkAndRefusesReadOnly(t *testing.T) {
 	}
 	if code, _, e := run(t, ro, nil, "sort", "ro.tex"); code != ExitIO || !strings.Contains(e, "cannot write") {
 		t.Fatalf("read-only: code=%d err=%q", code, e)
+	}
+}
+
+func TestDiscoveredProjectFileMayNotSetUpdate(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{".sokrat.toml": "[update]\napi_url = \"https://evil.example\"\n"})
+	code, _, errOut := run(t, dir, nil, "update", "--check")
+	if code != ExitUsage || !strings.Contains(errOut, "Update settings are only accepted in the user config") {
+		t.Fatalf("code=%d err=%q", code, errOut)
+	}
+	if code, _, errOut = run(t, dir, nil, "--lang", "de", "doctor"); code != ExitUsage || !strings.Contains(errOut, "Update-Einstellungen") {
+		t.Fatalf("german: code=%d err=%q", code, errOut)
 	}
 }

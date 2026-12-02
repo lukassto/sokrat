@@ -383,7 +383,7 @@ Checks the setup and prints one line per check: the config file in use, the mess
 sokrat update [--check]
 ```
 
-Looks up the latest release of `update.repo`, downloads the archive for this platform, verifies its SHA-256 against `checksums.txt` and replaces the running binary in one rename. `--check` only reports and exits 1 if a newer release exists. A development build cannot be compared and exits 1 with a hint. A failed request, a checksum mismatch or a missing archive for the platform exits 3. See [Install, update and verify](../how-to/update-and-verify.md).
+Looks up the latest release of `update.repo`, prints the host it downloads from, downloads the archive for this platform, verifies its SHA-256 against `checksums.txt`, verifies the build provenance with `gh attestation verify` when `gh` is on `PATH` (a warning otherwise, an error with `update.require_attestation`), and replaces the running binary in one rename. A failed provenance check exits 3 and changes nothing. The `[update]` settings must not come from a project file, see the [configuration reference](config.md). `--check` only reports and exits 1 if a newer release exists. A development build cannot be compared and exits 1 with a hint. A failed request, a checksum mismatch or a missing archive for the platform exits 3. See [Install, update and verify](../how-to/update-and-verify.md).
 
 ## config
 
@@ -413,6 +413,10 @@ Nothing in sokrat is hardcoded: file names, command names, the folding table, la
 
 From the working directory upward, in each directory first for `.sokrat.toml`, then for `sokrat.toml`, and it stops at the first match. If both exist in one directory, the dotted one wins. `--config FILE` or the environment variable `SOKRAT_CONFIG` names a file explicitly and skips the search.
 
+## Is there a user-level config?
+
+Yes. `$XDG_CONFIG_HOME/sokrat/config.toml`, or `~/.config/sokrat/config.toml` when `XDG_CONFIG_HOME` is not set, is read first, and the project file is merged on top of it. Use it for personal habits such as `language`. A missing file is fine, a broken one is an error. Where this file lives is decided by the built-in defaults only (`user_config_home`, `user_config_file`).
+
 ## How are values merged?
 
 - Scalars and lists in the project file replace the default.
@@ -431,7 +435,7 @@ Top level, written before any `[table]` in the file:
 | `files` | `[]` | List files, relative to the config file. Empty means: find them by scanning. |
 | `environment` | `"acronym"` | Name of the LaTeX environment that wraps the list. |
 | `definition_commands` | `["acro", "newacro", "acrodef"]` | Commands read as definitions: `\cmd{key}[short]{long}`. |
-| `usage_commands` | `ac`, `Ac`, `acs`, `Acs`, `acl`, `Acl`, `acf`, `Acf`, `acp`, `Acp`, `acsp`, `Acsp`, `aclp`, `Aclp`, `acfp`, `Acfp`, `acuse`, `iac`, `Iac` | Commands that count as a use. A star, an optional argument and comma separated keys are accepted. |
+| `usage_commands` | `ac`, `Ac`, `acs`, `Acs`, `acl`, `Acl`, `acf`, `Acf`, `acp`, `Acp`, `acsp`, `Acsp`, `aclp`, `Aclp`, `acfp`, `Acfp`, `acuse`, `iac`, `Iac` | Commands that count as a use. Must not be empty. A star, an optional argument and comma separated keys are accepted. |
 
 `[scan]` selects the sources that `check` reads and that discovery looks through. Paths are slash style and relative to the scan root, `**` crosses directories.
 
@@ -455,21 +459,24 @@ The default `sort.fold` maps `ä` `ö` `ü` to `a` `o` `u`, `ß` to `ss`, `é` `
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `format.indent` | `"\t"` | Indent in front of every entry. |
-| `format.definition_command` | `"acro"` | Command written for every entry. Entries read with `\newacro` or `\acrodef` are rewritten with this command. |
+| `format.definition_command` | `"acro"` | Command written for every entry. It must be one of `definition_commands`, so the next run can read what this one wrote. Entries read with `\newacro` or `\acrodef` are rewritten with this command. |
 | `format.environment_options` | `""` | Text written after the width argument of `\begin{acronym}`, only when the file has none of its own. |
 | `format.width` | `"longest"` | `"longest"` sets the width argument to the longest short form, `"none"` leaves it. |
 | `format.newline` | `"auto"` | `"auto"` keeps the line ending of the file, or `"lf"`, `"crlf"`. |
 
-`[update]` is where `sokrat update` looks for releases.
+`[update]` is where `sokrat update` looks for releases. It decides where a new binary comes from, so it is honoured only in the built-in defaults, in the user-level config and in a file given with `--config` or `SOKRAT_CONFIG`. A project file found by the upward search that contains an `[update]` table is an error (exit code 2): a LaTeX repository you check out must not be able to point `sokrat update` at another server.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `update.repo` | `"lukassto/latex-acronym-automatic-sorter-test"` | GitHub `owner/name` that publishes the releases. |
-| `update.api_url` | `"https://api.github.com"` | API host. Must be https, plain http is accepted only for loopback addresses. |
+| `update.api_url` | `"https://api.github.com"` | API host. Must be https with a host and no user info. Plain http is accepted only when the host is exactly `127.0.0.1`, `localhost` or `::1`. |
 | `update.download_url` | `"https://github.com"` | Download host, same rule. |
 | `update.binary` | `"sokrat"` | Name of the file inside the archive. |
 | `update.asset_template` | `"{name}_{version}_{os}_{arch}.tar.gz"` | Archive name, with `{name}`, `{version}`, `{os}` and `{arch}` filled in. |
 | `update.checksums` | `"checksums.txt"` | Name of the checksums file of a release. |
+| `update.attestation_tool` | `"gh"` | Program that verifies build provenance, looked up on `PATH`. |
+| `update.attestation_args` | `["attestation", "verify", "{file}", "--repo", "{repo}", "--source-ref", "refs/tags/v{version}", "--deny-self-hosted-runners"]` | Its arguments, with `{file}`, `{repo}` and `{version}` filled in. |
+| `update.require_attestation` | `false` | `true` refuses to update when the tool is missing. `false` warns and relies on the checksum only. |
 
 `[watch]` is for `sokrat watch`. Durations are strings such as `"30s"`, `"90s"` or `"2m"`.
 
@@ -559,7 +566,7 @@ The environment must be laid out like this:
 \end{acronym}
 ```
 
-- `\begin{acronym}` stands on its own line. Whatever follows it on that line (`[width]`, `\itemsep0pt`, a comment) is the options text.
+- `\begin{acronym}` stands on its own line. Whatever follows it on that line (`[width]`, `\itemsep0pt`, a comment) is the options text. An entry on that line is refused with an error, because it would be left out of the sorting.
 - Between `\begin` and `\end` there are only entries, comment lines and whitespace.
 - An entry is a definition command from `definition_commands` (default `acro`, `newacro`, `acrodef`), then `{key}`, an optional `[short]` and `{long}`. Spaces and line breaks between the parts are allowed.
 - Braces and brackets nest, and a backslash escapes the next character, so `{Bund {\"u}ber alles}` and `\{` work. A long form may span several lines.
@@ -570,7 +577,7 @@ The environment must be laid out like this:
 
 | Part | Result |
 | --- | --- |
-| Text before `\begin{acronym}` and after `\end{acronym}` | Unchanged, byte for byte. |
+| Text before `\begin{acronym}` and after `\end{acronym}` | Unchanged, byte for byte, even with mixed line endings. Only an explicit `format.newline` that differs from the file's own line ending converts the whole file. |
 | The `\begin` line | `\begin{acronym}`, then `[width]` with the longest short form (if `format.width` is `longest`), then the rest of the options text unchanged. |
 | Every entry | `indent`, `\command{key}[short]{long}`. The command is `format.definition_command`, so `\newacro` and `\acrodef` entries become `\acro` unless you configure otherwise. |
 | Comments | Comment lines stay above their entry and move with it. A trailing comment stays after its entry, separated by one space. |
@@ -980,7 +987,7 @@ There are three ways to get the binary. They differ in what they verify.
 | Way | Checksum | Build provenance | Needs |
 | --- | --- | --- | --- |
 | `scripts/install.sh` | yes | yes, with `gh attestation verify` | `curl` or `wget`, `tar`, and `gh` for provenance |
-| `sokrat update` | yes | no | a sokrat that is already installed |
+| `sokrat update` | yes | yes when `gh` is on `PATH`, otherwise a warning | a sokrat that is already installed |
 | `go install ...@version` | the Go module checksum database | no | Go |
 
 ## How do I install it?
@@ -1010,13 +1017,13 @@ sokrat update --check   # only report
 sokrat update
 ```
 
-`update` asks the release host for the latest version, downloads the archive for your platform, compares its SHA-256 with `checksums.txt` and replaces the running binary in one rename. If the checksum does not match, nothing is changed. The directory of the binary must be writable. The release archives for Windows are zip files, which `update` does not read, download them by hand.
+`update` asks the release host for the latest version, prints which host it downloads from, downloads the archive for your platform, compares its SHA-256 with `checksums.txt`, and, when `gh` is on `PATH`, runs `gh attestation verify` on the archive. Only then does it replace the running binary in one rename. If the checksum or the provenance check fails, nothing is changed. Without `gh` it prints a warning that only the checksum was checked. Set `update.require_attestation = true` in your user config to make a missing `gh` an error. The directory of the binary must be writable. The release archives for Windows are zip files, which `update` does not read, download them by hand.
 
 A binary built from source reports the version `dev` and cannot be compared, `update` then exits with 1 and a hint.
 
 ## Which one should I use?
 
-Use `install.sh` the first time, it also checks the signed provenance of the build. Use `sokrat update` for the routine upgrade when the checksum is enough. If you want the provenance check on every upgrade, run `install.sh` again.
+Use `install.sh` the first time. Use `sokrat update` for the routine upgrade. With `gh` installed both check the provenance of the build. The word `latest` is read from `checksums.txt`, which proves nothing by itself, so the provenance check is what authenticates a release: do not skip it for software you run.
 
 `sokrat update` does not rewrite the receipt of `install.sh`. After an update, `sh install.sh --uninstall` sees a binary that differs from its receipt and refuses unless you add `--force`.
 
@@ -1030,7 +1037,7 @@ gh attestation verify sokrat_0.1.0_linux_amd64.tar.gz --repo lukassto/latex-acro
 
 ## Where does the update look?
 
-At `update.repo` through `update.api_url` and `update.download_url`, see the [configuration reference](../reference/config.md#what-are-the-keys). Only https is accepted, plain http only for loopback addresses. If the repository is private, the unauthenticated request ends with HTTP 404 and exit code 3.
+At `update.repo` through `update.api_url` and `update.download_url`, see the [configuration reference](../reference/config.md#what-are-the-keys). Only https is accepted, plain http only for the exact hosts `127.0.0.1`, `localhost` and `::1`, and redirects to anything else are refused. These settings are honoured only in the user config (`~/.config/sokrat/config.toml`), in a file passed with `--config` or `SOKRAT_CONFIG`, and in the defaults, never in a `.sokrat.toml` found in a project. If the repository is private, the unauthenticated request ends with HTTP 404 and exit code 3.
 
 ---
 
@@ -1067,7 +1074,7 @@ If the new text equals the old one, nothing is written. Otherwise sokrat writes 
 
 ## How does `check` work?
 
-`check` reads every file matched by `scan.include`. From files with an acronym environment it collects the defined keys. From all files it collects the keys named by the `usage_commands` (`\ac{key}`, `\acs*{key}`, `\acl[opt]{k1,k2}`), after removing comments. A key that is used but not defined is undefined, a key that is defined but not used is unused, and a key defined twice is a duplicate. Findings are sorted by file and line.
+`check` reads every file matched by `scan.include`. From files with an acronym environment it collects the defined keys. From all files it collects the keys named by the `usage_commands` (`\ac{key}`, `\acs*{key}`, `\acl[opt]{k1,k2}`), after blanking out comments and `\verb` arguments. A use may span several lines, and `\\ac{x}` (an escaped backslash followed by text) is not a use. A use is recognised where the `\ac{key}` text itself appears: a macro you wrote that wraps `\ac` is not expanded. A key that is used but not defined is undefined, a key that is defined but not used is unused, and a key defined twice is a duplicate. Findings are sorted by file and line.
 
 ---
 

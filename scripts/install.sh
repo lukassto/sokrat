@@ -348,7 +348,12 @@ fetch() {
         --connect-timeout 15 --max-time 600 --retry 2 -o "$2" "$1"
     fi
   else
-    wget -q -O "$2" "$1"
+    # --https-only stops a redirect from leaving https. GNU wget has it, busybox wget does not.
+    if [ "$TEST_MODE" != 1 ] && wget --help 2>&1 | grep -q -- '--https-only'; then
+      wget -q --https-only -O "$2" "$1"
+    else
+      wget -q -O "$2" "$1"
+    fi
   fi
 }
 
@@ -376,6 +381,8 @@ resolve_version() {
     [ -n "$VERSION" ] || die 6 "latest checksums.txt has no entry for ${OS}/${ARCH}"
     valid_version "$VERSION" || die 6 "latest checksums.txt names an invalid version"
     CHANNEL=latest
+    say "  note: \"latest\" is read from checksums.txt, which is not authenticated by itself."
+    say "        The provenance check below is what proves this project built the file."
   fi
   ARCHIVE=${NAME}_${VERSION}_${OS}_${ARCH}.tar.gz
 }
@@ -495,17 +502,18 @@ extract_binary() {
   chmod 755 "$TMP/x/$NAME" || die 8 "cannot chmod the extracted binary"
   # Smoke test of the verified file before it replaces anything.
   _v=$("$TMP/x/$NAME" version </dev/null 2>&1) || die 6 "the downloaded binary does not run on this machine: $(printf '%s' "$_v" | head -n 1 | cut -c1-120)"
-  case $_v in
-    *"$VERSION"*) ;;
-    *) die 6 "the binary reports '$(printf '%s' "$_v" | head -n 1 | cut -c1-60)', expected version $VERSION" ;;
-  esac
+  # "sokrat 1.2.3 (commit, date)": the second word must be exactly the version, a substring is not enough.
+  _first=$(printf '%s\n' "$_v" | head -n 1)
+  _reported=$(printf '%s' "$_first" | awk '{ print $2 }')
+  [ "$_reported" = "$VERSION" ] || die 6 "the binary reports '$(printf '%s' "$_first" | cut -c1-60)', expected version $VERSION"
 }
 
 # -------------------------------------------------------------------- install
 
 install_binary() {
   if [ ! -d "$BINDIR" ]; then
-    mkdir -p "$BINDIR" 2>/dev/null || die 8 "cannot create $BINDIR (no permission?). Pick another directory with --install-dir. The installer never uses sudo."
+    # The umask is 077 for temporary files; a directory that other tools must reach is created with 022.
+    (umask 022 && mkdir -p "$BINDIR") 2>/dev/null || die 8 "cannot create $BINDIR (no permission?). Pick another directory with --install-dir. The installer never uses sudo."
     CREATED_BINDIR=1
   fi
   [ -w "$BINDIR" ] || die 8 "$BINDIR is not writable. Pick another directory with --install-dir. The installer never uses sudo."
@@ -563,6 +571,9 @@ do_install() {
   resolve_version
   step "release" "v$VERSION ($CHANNEL)"
   inspect_target
+  if [ -d "$TARGET" ]; then
+    die 9 "$TARGET is a directory. Remove it, or pick another directory with --install-dir. --force does not replace directories."
+  fi
   case $STATE in
     current)
       if [ "$FORCE" != 1 ] && [ "$VERIFY_ONLY" != 1 ]; then

@@ -6,6 +6,10 @@ Nothing in sokrat is hardcoded: file names, command names, the folding table, la
 
 From the working directory upward, in each directory first for `.sokrat.toml`, then for `sokrat.toml`, and it stops at the first match. If both exist in one directory, the dotted one wins. `--config FILE` or the environment variable `SOKRAT_CONFIG` names a file explicitly and skips the search.
 
+## Is there a user-level config?
+
+Yes. `$XDG_CONFIG_HOME/sokrat/config.toml`, or `~/.config/sokrat/config.toml` when `XDG_CONFIG_HOME` is not set, is read first, and the project file is merged on top of it. Use it for personal habits such as `language`. A missing file is fine, a broken one is an error. Where this file lives is decided by the built-in defaults only (`user_config_home`, `user_config_file`).
+
 ## How are values merged?
 
 - Scalars and lists in the project file replace the default.
@@ -53,16 +57,19 @@ The default `sort.fold` maps `ä` `ö` `ü` to `a` `o` `u`, `ß` to `ss`, `é` `
 | `format.width` | `"longest"` | `"longest"` sets the width argument to the longest short form, `"none"` leaves it. |
 | `format.newline` | `"auto"` | `"auto"` keeps the line ending of the file, or `"lf"`, `"crlf"`. |
 
-`[update]` is where `sokrat update` looks for releases.
+`[update]` is where `sokrat update` looks for releases. It decides where a new binary comes from, so it is honoured only in the built-in defaults, in the user-level config and in a file given with `--config` or `SOKRAT_CONFIG`. A project file found by the upward search that contains an `[update]` table is an error (exit code 2): a LaTeX repository you check out must not be able to point `sokrat update` at another server.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `update.repo` | `"lukassto/latex-acronym-automatic-sorter-test"` | GitHub `owner/name` that publishes the releases. |
-| `update.api_url` | `"https://api.github.com"` | API host. Must be https, plain http is accepted only for loopback addresses. |
+| `update.api_url` | `"https://api.github.com"` | API host. Must be https with a host and no user info. Plain http is accepted only when the host is exactly `127.0.0.1`, `localhost` or `::1`. |
 | `update.download_url` | `"https://github.com"` | Download host, same rule. |
 | `update.binary` | `"sokrat"` | Name of the file inside the archive. |
 | `update.asset_template` | `"{name}_{version}_{os}_{arch}.tar.gz"` | Archive name, with `{name}`, `{version}`, `{os}` and `{arch}` filled in. |
 | `update.checksums` | `"checksums.txt"` | Name of the checksums file of a release. |
+| `update.attestation_tool` | `"gh"` | Program that verifies build provenance, looked up on `PATH`. |
+| `update.attestation_args` | `["attestation", "verify", "{file}", "--repo", "{repo}", "--source-ref", "refs/tags/v{version}", "--deny-self-hosted-runners"]` | Its arguments, with `{file}`, `{repo}` and `{version}` filled in. |
+| `update.require_attestation` | `false` | `true` refuses to update when the tool is missing. `false` warns and relies on the checksum only. |
 
 `[watch]` is for `sokrat watch`. Durations are strings such as `"30s"`, `"90s"` or `"2m"`.
 

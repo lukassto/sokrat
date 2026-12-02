@@ -76,7 +76,7 @@ Checks the setup and prints one line per check: the config file in use, the mess
 sokrat update [--check]
 ```
 
-Looks up the latest release of `update.repo`, downloads the archive for this platform, verifies its SHA-256 against `checksums.txt` and replaces the running binary in one rename. `--check` only reports and exits 1 if a newer release exists. A development build cannot be compared and exits 1 with a hint. A failed request, a checksum mismatch or a missing archive for the platform exits 3. See [Install, update and verify](../how-to/update-and-verify.md).
+Looks up the latest release of `update.repo`, prints the host it downloads from, downloads the archive for this platform, verifies its SHA-256 against `checksums.txt`, verifies the build provenance with `gh attestation verify` when `gh` is on `PATH` (a warning otherwise, an error with `update.require_attestation`), and replaces the running binary in one rename. A failed provenance check exits 3 and changes nothing. The `[update]` settings must not come from a project file, see the [configuration reference](config.md). `--check` only reports and exits 1 if a newer release exists. A development build cannot be compared and exits 1 with a hint. A failed request, a checksum mismatch or a missing archive for the platform exits 3. See [Install, update and verify](../how-to/update-and-verify.md).
 
 ## config
 

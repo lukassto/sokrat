@@ -98,4 +98,11 @@ watch.changed: "{path}: изменён, сортировка через {delay},
 watch.failed: "{path}: {error}"
 watch.stopped: "остановлено"
 
+err.update_in_project: "{error}. Настройки обновления принимаются только в пользовательской конфигурации ({user}, в $XDG_CONFIG_HOME или домашнем каталоге), в файле из --config или SOKRAT_CONFIG либо во встроенных значениях"
+update.source: "загружаю {latest} с {host} ({repo})"
+update.verified: "происхождение сборки проверено с помощью {tool}"
+update.unverified: "предупреждение: происхождение сборки НЕ проверено ({tool} не найден); проверена только контрольная сумма SHA-256. Установите {tool} или используйте scripts/install.sh"
+update.attestation_failed: "проверка происхождения сборки не удалась, ничего не изменено: {error}"
+update.no_attestation_tool: "для проверки происхождения сборки нужен {tool} (update.require_attestation), но он не найден; ничего не изменено"
+
 version.line: "sokrat {version} ({commit}, {date})"

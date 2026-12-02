@@ -94,13 +94,12 @@ func TestConfigDiscovery(t *testing.T) {
 func TestInvalidConfigIsAUsageError(t *testing.T) {
 	t.Parallel()
 	cases := map[string]string{
-		"unknown key":      "colour = \"red\"\n",
-		"unknown sub key":  "[sort]\nfoo = 1\n",
-		"bad enum":         "[sort]\nby = \"length\"\n",
-		"bad language":     "language = \"fr\"\n",
-		"bad syntax":       "language = \n",
-		"insecure api_url": "[update]\napi_url = \"http://example.com\"\n",
-		"negative delay":   "[watch]\ndelay = \"-1s\"\n",
+		"unknown key":     "colour = \"red\"\n",
+		"unknown sub key": "[sort]\nfoo = 1\n",
+		"bad enum":        "[sort]\nby = \"length\"\n",
+		"bad language":    "language = \"fr\"\n",
+		"bad syntax":      "language = \n",
+		"negative delay":  "[watch]\ndelay = \"-1s\"\n",
 	}
 	for name, toml := range cases {
 		t.Run(name, func(t *testing.T) {

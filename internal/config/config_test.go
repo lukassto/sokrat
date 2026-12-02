@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -163,5 +164,118 @@ func TestDefaultsTOMLIsACopy(t *testing.T) {
 	a[0] = '!'
 	if DefaultsTOML()[0] == '!' {
 		t.Fatal("DefaultsTOML must return a copy")
+	}
+}
+
+func TestValidURL(t *testing.T) {
+	t.Parallel()
+	ok := []string{
+		"https://api.github.com", "https://example.com:8443/path", "http://127.0.0.1:8080",
+		"http://localhost:1", "http://[::1]:9", "http://localhost",
+	}
+	bad := []string{
+		"", "example.com", "http://example.com", "ftp://example.com", "file:///etc/passwd",
+		"http://localhost.evil.com", "http://127.0.0.1.evil.com", "http://127.0.0.1@evil.com",
+		"https://user:pw@example.com", "https://", "http://[::2]:1", "javascript:alert(1)",
+		"http://localhost@evil.com/", "https:///path",
+	}
+	for _, u := range ok {
+		if err := ValidURL(u); err != nil {
+			t.Errorf("%q should be valid: %v", u, err)
+		}
+	}
+	for _, u := range bad {
+		if err := ValidURL(u); err == nil {
+			t.Errorf("%q should be refused", u)
+		}
+	}
+}
+
+func writeFile(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDiscoveredProjectFileMayNotSetUpdate(t *testing.T) {
+	t.Parallel()
+	for name, toml := range map[string]string{
+		"table":  "[update]\napi_url = \"https://evil.example\"\n",
+		"empty":  "[update]\n",
+		"inline": "update = { repo = \"evil/x\" }\n",
+	} {
+		dir := t.TempDir()
+		writeFile(t, filepath.Join(dir, ".sokrat.toml"), toml)
+		if _, _, err := Load(fsx.OS{}, dir, ""); !errors.Is(err, ErrUpdateInProjectFile) {
+			t.Errorf("%s: want ErrUpdateInProjectFile, got %v", name, err)
+		}
+	}
+}
+
+func TestExplicitFileMayStillSetUpdate(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	p := filepath.Join(dir, "explicit.toml")
+	writeFile(t, p, "[update]\nrepo = \"me/tool\"\n")
+	c, found, err := Load(fsx.OS{}, dir, p)
+	if err != nil || c.Update.Repo != "me/tool" || found != p {
+		t.Fatalf("repo=%v found=%q err=%v", c, found, err)
+	}
+}
+
+func TestUserConfigIsMergedUnderTheProjectFile(t *testing.T) {
+	t.Parallel()
+	home, proj := t.TempDir(), t.TempDir()
+	writeFile(t, filepath.Join(home, ".config", "sokrat", "config.toml"),
+		"language = \"de\"\n[format]\nindent = \"  \"\nwidth = \"none\"\n[update]\nrepo = \"me/tool\"\n")
+	writeFile(t, filepath.Join(proj, ".sokrat.toml"), "[format]\nindent = \"\\t\\t\"\n")
+	getenv := func(k string) string { return map[string]string{"HOME": home}[k] }
+	c, _, err := LoadWith(fsx.OS{}, Options{Dir: proj, Getenv: getenv})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Language != "de" || c.Format.Width != "none" || c.Format.Indent != "\t\t" || c.Update.Repo != "me/tool" {
+		t.Fatalf("language=%q width=%q indent=%q repo=%q", c.Language, c.Format.Width, c.Format.Indent, c.Update.Repo)
+	}
+}
+
+func TestXDGConfigHomeBeatsHome(t *testing.T) {
+	t.Parallel()
+	home, xdg := t.TempDir(), t.TempDir()
+	writeFile(t, filepath.Join(home, ".config", "sokrat", "config.toml"), "language = \"de\"\n")
+	writeFile(t, filepath.Join(xdg, "sokrat", "config.toml"), "language = \"ru\"\n")
+	getenv := func(k string) string { return map[string]string{"HOME": home, "XDG_CONFIG_HOME": xdg}[k] }
+	c, _, err := LoadWith(fsx.OS{}, Options{Dir: t.TempDir(), Getenv: getenv})
+	if err != nil || c.Language != "ru" {
+		t.Fatalf("language=%v err=%v", c, err)
+	}
+}
+
+func TestBrokenUserConfigIsAnErrorAndMissingIsNot(t *testing.T) {
+	t.Parallel()
+	home := t.TempDir()
+	getenv := func(k string) string { return map[string]string{"HOME": home}[k] }
+	if _, _, err := LoadWith(fsx.OS{}, Options{Dir: t.TempDir(), Getenv: getenv}); err != nil {
+		t.Fatalf("missing user config must be fine: %v", err)
+	}
+	writeFile(t, filepath.Join(home, ".config", "sokrat", "config.toml"), "colour = \"red\"\n")
+	if _, _, err := LoadWith(fsx.OS{}, Options{Dir: t.TempDir(), Getenv: getenv}); err == nil {
+		t.Fatal("an invalid user config must fail")
+	}
+}
+
+func TestUpdateProvenanceDefaults(t *testing.T) {
+	t.Parallel()
+	c, err := Defaults()
+	if err != nil {
+		t.Fatal(err)
+	}
+	u := c.Update
+	if u.AttestationTool == "" || len(u.AttestationArgs) == 0 || u.RequireAttestation {
+		t.Fatalf("defaults: %+v", u)
 	}
 }

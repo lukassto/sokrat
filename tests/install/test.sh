@@ -90,6 +90,9 @@ make_release "$GOOD" "$VERSION"
 make_release "$BADSUM" "$VERSION"
 printf 'tampered' >>"$BADSUM/$ARCHIVE"
 make_release "$WRONGVER" "9.9.9"
+# 10.1.00 contains 0.1.0 as a substring but is a different version.
+SUBSTRVER=$W/release-substrver
+make_release "$SUBSTRVER" "10.1.00"
 
 COMMON=(--release "$VERSION" --skip-attestation)
 
@@ -130,6 +133,36 @@ t_wrong_version() {
   fresh wrong-version
   run "${COMMON[@]}" --from-dir "$WRONGVER" --install-dir "$BIN"
   expect_code 6 && expect_none "$BIN/$NAME" && ok
+}
+
+t_version_must_match_exactly() {
+  fresh version-exact
+  run "${COMMON[@]}" --from-dir "$SUBSTRVER" --install-dir "$BIN"
+  expect_code 6 && expect_out "expected version" && expect_none "$BIN/$NAME" && ok
+}
+
+t_creates_world_readable_dir() {
+  fresh dir-mode
+  run "${COMMON[@]}" --from-dir "$GOOD" --install-dir "$BIN/nested/bin"
+  expect_code 0 || return
+  # find -perm 755 matches the exact mode on GNU and BSD find, unlike parsing ls output.
+  [ -n "$(find "$BIN/nested/bin" -maxdepth 0 -perm 755)" ] || { bad "created directory is not mode 0755"; return; }
+  ok
+}
+
+t_force_refuses_a_directory() {
+  fresh force-dir
+  mkdir -p "$BIN/$NAME"
+  run "${COMMON[@]}" --from-dir "$GOOD" --install-dir "$BIN" --force
+  expect_code 9 && expect_out "is a directory" && expect_file "$BIN/$NAME" || return
+  [ -d "$BIN/$NAME" ] && [ ! -e "$BIN/$NAME/$NAME" ] || { bad "binary was moved into the directory"; return; }
+  ok
+}
+
+t_latest_note() {
+  fresh latest-note
+  run --skip-attestation --from-dir "$GOOD" --install-dir "$BIN"
+  expect_code 0 && expect_out "is not authenticated by itself" && expect_out "provenance check below" && ok
 }
 
 t_missing_file() {
@@ -191,7 +224,7 @@ t_uninstall_needs_confirmation() {
   expect_code 2 && expect_file "$BIN/$NAME" && ok
 }
 
-for t in install idempotent dry_run verify_only checksum_mismatch wrong_version missing_file bad_usage test_vars_refused foreign_file uninstall uninstall_modified uninstall_needs_confirmation; do
+for t in install idempotent dry_run verify_only checksum_mismatch wrong_version version_must_match_exactly creates_world_readable_dir force_refuses_a_directory latest_note missing_file bad_usage test_vars_refused foreign_file uninstall uninstall_modified uninstall_needs_confirmation; do
   selected "$t" || continue
   "t_$t"
 done

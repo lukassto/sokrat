@@ -99,4 +99,11 @@ watch.changed: "{path}: changed, sorting in {delay} unless it changes again"
 watch.failed: "{path}: {error}"
 watch.stopped: "stopped"
 
+err.update_in_project: "{error}. Update settings are only accepted in the user config ({user}, below $XDG_CONFIG_HOME or your home directory), in a file given with --config or SOKRAT_CONFIG, or in the built-in defaults"
+update.source: "downloading {latest} from {host} ({repo})"
+update.verified: "build provenance verified with {tool}"
+update.unverified: "warning: build provenance was NOT verified ({tool} not found); only the SHA-256 checksum was checked. Install {tool} or use scripts/install.sh"
+update.attestation_failed: "build provenance check failed, nothing was changed: {error}"
+update.no_attestation_tool: "{tool} is required to verify build provenance (update.require_attestation) but was not found; nothing was changed"
+
 version.line: "sokrat {version} ({commit}, {date})"

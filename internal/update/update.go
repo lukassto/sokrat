@@ -14,6 +14,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strconv"
@@ -30,7 +31,36 @@ var (
 	ErrNoAsset = errors.New("no archive for this platform")
 	// ErrUnknownVersion means the running version is not a release number.
 	ErrUnknownVersion = errors.New("current version is not a release")
+	// ErrAttestation means the provenance check failed.
+	ErrAttestation = errors.New("build provenance verification failed")
+	// ErrNoAttestationTool means the provenance tool is missing and the config requires it.
+	ErrNoAttestationTool = errors.New("provenance tool not found")
 )
+
+// Exec runs external programs. The updater uses it for the provenance check.
+type Exec interface {
+	// LookPath finds a program on PATH.
+	LookPath(name string) (string, error)
+	// Run runs a program and returns its combined output.
+	Run(name string, args ...string) ([]byte, error)
+}
+
+// OSExec runs real programs.
+type OSExec struct{}
+
+// LookPath implements Exec.
+func (OSExec) LookPath(name string) (string, error) { return exec.LookPath(name) }
+
+// Run implements Exec.
+func (OSExec) Run(name string, args ...string) ([]byte, error) {
+	return exec.Command(name, args...).CombinedOutput() //nolint:gosec // The tool name comes from the trusted config.
+}
+
+// Outcome describes a finished update.
+type Outcome struct {
+	// Attested reports whether build provenance was verified.
+	Attested bool
+}
 
 // maxDownload bounds one download in bytes.
 const maxDownload = 200 << 20
@@ -49,6 +79,8 @@ type Updater struct {
 	Current string
 	// Exe is the path of the binary to replace.
 	Exe string
+	// Exec runs the provenance tool. Nil means [OSExec].
+	Exec Exec
 }
 
 // Status is the result of comparing versions.
@@ -88,35 +120,76 @@ func (u *Updater) Check() (Status, error) {
 }
 
 // Apply downloads the release named by st, verifies it and replaces u.Exe.
-func (u *Updater) Apply(st Status) error {
+// The checksum must match checksums.txt; when the provenance tool is on PATH
+// the archive must also verify against the repository's attestation.
+func (u *Updater) Apply(st Status) (Outcome, error) {
 	base := u.Cfg.DownloadURL + "/" + u.Cfg.Repo + "/releases/download/v" + st.Latest + "/"
 	asset := strings.NewReplacer("{name}", u.Cfg.Binary, "{version}", st.Latest, "{os}", u.OS, "{arch}", u.Arch).Replace(u.Cfg.AssetTemplate)
 	sums, err := u.get(base + u.Cfg.Checksums)
 	if err != nil {
-		return err
+		return Outcome{}, err
 	}
 	want := ""
 	for _, line := range strings.Split(string(sums), "\n") {
-		if f := strings.Fields(line); len(f) == 2 && f[1] == asset {
+		// Both "hash  name" and the binary form "hash *name" are accepted.
+		if f := strings.Fields(line); len(f) == 2 && strings.TrimPrefix(f[1], "*") == asset {
 			want = strings.ToLower(f[0])
 		}
 	}
 	if want == "" {
-		return fmt.Errorf("%w: %s", ErrNoAsset, asset)
+		return Outcome{}, fmt.Errorf("%w: %s", ErrNoAsset, asset)
 	}
 	archive, err := u.get(base + asset)
 	if err != nil {
-		return err
+		return Outcome{}, err
 	}
 	sum := sha256.Sum256(archive)
 	if hex.EncodeToString(sum[:]) != want {
-		return ErrChecksum
+		return Outcome{}, ErrChecksum
+	}
+	attested, err := u.attest(archive, asset, st.Latest)
+	if err != nil {
+		return Outcome{}, err
 	}
 	bin, err := extract(archive, u.Cfg.Binary)
 	if err != nil {
-		return err
+		return Outcome{}, err
 	}
-	return replace(u.Exe, bin)
+	return Outcome{Attested: attested}, replace(u.Exe, bin)
+}
+
+// attest verifies build provenance with the configured tool. It returns false
+// without an error when the tool is missing and not required.
+func (u *Updater) attest(archive []byte, asset, version string) (bool, error) {
+	run := u.Exec
+	if run == nil {
+		run = OSExec{}
+	}
+	tool := u.Cfg.AttestationTool
+	if _, err := run.LookPath(tool); err != nil {
+		if u.Cfg.RequireAttestation {
+			return false, fmt.Errorf("%w: %s", ErrNoAttestationTool, tool)
+		}
+		return false, nil
+	}
+	dir, err := os.MkdirTemp("", "sokrat-update-")
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = os.RemoveAll(dir) }()
+	file := filepath.Join(dir, filepath.Base(asset))
+	if err := os.WriteFile(file, archive, 0o600); err != nil {
+		return false, err
+	}
+	repl := strings.NewReplacer("{file}", file, "{repo}", u.Cfg.Repo, "{version}", version)
+	args := make([]string, len(u.Cfg.AttestationArgs))
+	for i, a := range u.Cfg.AttestationArgs {
+		args[i] = repl.Replace(a)
+	}
+	if out, err := run.Run(tool, args...); err != nil {
+		return false, fmt.Errorf("%w: %s", ErrAttestation, strings.TrimSpace(string(out)))
+	}
+	return true, nil
 }
 
 func (u *Updater) get(url string) ([]byte, error) {
@@ -124,11 +197,20 @@ func (u *Updater) get(url string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := config.ValidURL(url); err != nil {
+		return nil, err
+	}
 	resp, err := u.HTTP.Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = resp.Body.Close() }()
+	// A client that follows redirects must not have left https for plain http.
+	if resp.Request != nil {
+		if err := config.ValidURL(resp.Request.URL.String()); err != nil {
+			return nil, fmt.Errorf("redirected to an unsafe URL: %w", err)
+		}
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s: HTTP %d", url, resp.StatusCode)
 	}
@@ -170,7 +252,14 @@ func extract(archive []byte, name string) ([]byte, error) {
 			return nil, err
 		}
 		if h.Typeflag == tar.TypeReg && h.Name == name {
-			return io.ReadAll(io.LimitReader(tr, maxDownload))
+			data, err := io.ReadAll(io.LimitReader(tr, maxDownload+1))
+			if err != nil {
+				return nil, err
+			}
+			if len(data) > maxDownload {
+				return nil, fmt.Errorf("%s in the archive is larger than %d bytes", name, maxDownload)
+			}
+			return data, nil
 		}
 	}
 }

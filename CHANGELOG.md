@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/lukassto/latex-acronym-automatic-sorter-test/compare/v0.1.0...v0.1.1) (2026-12-02)
+
+
+### Bug fixes
+
+* **ci:** skip build attestation in private repos, mention init in installer ([#14](https://github.com/lukassto/latex-acronym-automatic-sorter-test/issues/14)) ([75d6277](https://github.com/lukassto/latex-acronym-automatic-sorter-test/commit/75d627773841197cf5511870ff94192df7c1b9c9))
+
 ## 0.1.0 (2026-12-02)
 
 

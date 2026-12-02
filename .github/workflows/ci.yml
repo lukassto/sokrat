@@ -33,7 +33,8 @@ jobs:
           go mod tidy
           git diff --exit-code -- go.mod go.sum
       - run: go vet ./...
-      - run: go test -race -shuffle=on -cover ./...
+      # The end-to-end tests run in their own job.
+      - run: go test -race -shuffle=on -cover $(go list ./... | grep -v /tests/e2e)
 
   build:
     runs-on: ubuntu-latest
@@ -99,9 +100,29 @@ jobs:
       - name: Installer behaviour tests
         run: bash tests/install/test.sh
 
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Builds the real binary and runs it against throwaway projects. A local
+      # test server stands in for the release host, nothing real is downloaded.
+      - name: End-to-end tests
+        run: go test -count=1 -shuffle=on -v ./tests/e2e/...
+
   gate:
     if: always()
-    needs: [test, build, lint, docs, installer]
+    needs: [test, build, lint, docs, installer, e2e]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -111,9 +132,11 @@ jobs:
           LINT_RESULT: ${{ needs.lint.result }}
           DOCS_RESULT: ${{ needs.docs.result }}
           INSTALLER_RESULT: ${{ needs.installer.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
         run: |
           test "$TEST_RESULT" = success
           test "$BUILD_RESULT" = success
           test "$LINT_RESULT" = success
           test "$DOCS_RESULT" = success
           test "$INSTALLER_RESULT" = success
+          test "$E2E_RESULT" = success

@@ -60,8 +60,10 @@ jobs:
         if: env.NO_RELEASE != 'true'
         run: |
           set -euo pipefail
-          mkdir released
-          gh release download "$TAG" --repo "$REPO" --dir released
+          # Outside the workspace: the checkout below cleans the workspace, and an
+          # untracked directory would make the git state dirty for GoReleaser.
+          mkdir "$RUNNER_TEMP/released"
+          gh release download "$TAG" --repo "$REPO" --dir "$RUNNER_TEMP/released"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: env.NO_RELEASE != 'true'
@@ -121,8 +123,8 @@ jobs:
             rel="$(mktemp -d)"
             new="$(mktemp -d)"
             case "$name" in
-              *.zip) unzip -q "released/$name" -d "$rel"; unzip -q "dist/$name" -d "$new" ;;
-              *) tar -xzf "released/$name" -C "$rel"; tar -xzf "dist/$name" -C "$new" ;;
+              *.zip) unzip -q "$RUNNER_TEMP/released/$name" -d "$rel"; unzip -q "dist/$name" -d "$new" ;;
+              *) tar -xzf "$RUNNER_TEMP/released/$name" -C "$rel"; tar -xzf "dist/$name" -C "$new" ;;
             esac
             for bin in sokrat sokrat.exe; do
               [ -f "$rel/$bin" ] || continue
@@ -131,5 +133,5 @@ jobs:
               echo "--- go version -m diff (released vs rebuilt) for $name"
               diff <(go version -m "$rel/$bin") <(go version -m "$new/$bin") || true
             done
-          done < released/checksums.txt
+          done < "$RUNNER_TEMP/released/checksums.txt"
           exit "$status"

@@ -3,11 +3,22 @@ name: release
 on:
   push:
     branches: [main]
+  # Recovery: build and attach the binaries for a release that already exists, for
+  # example when GitHub refused to create it. GITHUB_TOKEN can create a release only
+  # while its commit is the head of main, so a commit that lands after the release
+  # pull request blocks the automatic path.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build binaries for, for example v0.1.0.
+        type: string
+        required: true
 
 permissions: {}
 
 jobs:
   release-please:
+    if: ${{ github.event_name != 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
@@ -47,7 +58,7 @@ jobs:
   # the signing identity by pushing to main alone.
   binaries:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: ${{ always() && (needs.release-please.outputs.release_created == 'true' || inputs.tag != '') }}
     runs-on: ubuntu-latest
     environment: release
     permissions:
@@ -60,7 +71,7 @@ jobs:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ needs.release-please.outputs.tag_name }}
+          ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -89,18 +100,18 @@ jobs:
   # start other workflows.
   verify:
     needs: [release-please, binaries]
-    if: ${{ !github.event.repository.private }}
+    if: ${{ always() && needs.binaries.result == 'success' && !github.event.repository.private }}
     permissions:
       contents: read
     uses: ./.github/workflows/verify-release.yml # zizmor: ignore[self-repository] the ./ form is the documented one
     with:
-      tag: ${{ needs.release-please.outputs.tag_name }}
+      tag: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
 
   reproducibility:
     needs: [release-please, verify]
-    if: ${{ !github.event.repository.private }}
+    if: ${{ always() && needs.verify.result == 'success' && !github.event.repository.private }}
     permissions:
       contents: read
     uses: ./.github/workflows/reproducibility.yml # zizmor: ignore[self-repository] same reason
     with:
-      tag: ${{ needs.release-please.outputs.tag_name }}
+      tag: ${{ inputs.tag || needs.release-please.outputs.tag_name }}

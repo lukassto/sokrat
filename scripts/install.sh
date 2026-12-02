@@ -556,7 +556,8 @@ path_hint() {
 
 next_steps() {
   say ""
-  say "  Try it in a LaTeX project:"
+  say "  Set up a LaTeX project:"
+  say "    $TARGET init     create .sokrat.toml and ask for the path to your acronym list"
   say "    $TARGET sort     sort the acronym list in place"
   say "    $TARGET check    report unused and undefined acronyms"
 }

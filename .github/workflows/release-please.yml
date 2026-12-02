@@ -63,7 +63,10 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+      # GitHub offers build attestations only for public repositories (and paid plans),
+      # so a private test copy of this repo skips the step and everything that verifies it.
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-checksums: dist/checksums.txt
 
@@ -72,6 +75,7 @@ jobs:
   # start other workflows.
   verify:
     needs: [release-please, binaries]
+    if: ${{ !github.event.repository.private }}
     permissions:
       contents: read
     uses: ./.github/workflows/verify-release.yml # zizmor: ignore[self-repository] the ./ form is the documented one
@@ -80,6 +84,7 @@ jobs:
 
   reproducibility:
     needs: [release-please, verify]
+    if: ${{ !github.event.repository.private }}
     permissions:
       contents: read
     uses: ./.github/workflows/reproducibility.yml # zizmor: ignore[self-repository] same reason

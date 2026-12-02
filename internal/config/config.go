@@ -3,93 +3,93 @@
 package config
 
 import (
-	"bytes"
-	_ "embed" // defaults.yml is part of the binary.
+	_ "embed" // defaults.toml is part of the binary.
 	"errors"
 	"fmt"
-	"io"
 	"io/fs"
 	"path/filepath"
 	"strings"
 	"time"
 
-	"go.yaml.in/yaml/v3"
+	"github.com/BurntSushi/toml"
 
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
 )
 
-//go:embed defaults.yml
-var defaultsYAML []byte
+//go:embed defaults.toml
+var defaultsTOML []byte
 
 // Config is the whole configuration. Every field has a default.
 type Config struct {
-	Language           string   `yaml:"language"`
-	ConfigFile         string   `yaml:"config_file"`
-	Package            string   `yaml:"package"`
-	Files              []string `yaml:"files"`
-	Scan               Scan     `yaml:"scan"`
-	Environment        string   `yaml:"environment"`
-	DefinitionCommands []string `yaml:"definition_commands"`
-	UsageCommands      []string `yaml:"usage_commands"`
-	Sort               Sort     `yaml:"sort"`
-	Format             Format   `yaml:"format"`
-	Update             Update   `yaml:"update"`
-	Watch              Watch    `yaml:"watch"`
+	Language           string   `toml:"language"`
+	ConfigFiles        []string `toml:"config_files"`
+	Package            string   `toml:"package"`
+	Files              []string `toml:"files"`
+	Scan               Scan     `toml:"scan"`
+	Environment        string   `toml:"environment"`
+	DefinitionCommands []string `toml:"definition_commands"`
+	UsageCommands      []string `toml:"usage_commands"`
+	Sort               Sort     `toml:"sort"`
+	Format             Format   `toml:"format"`
+	Update             Update   `toml:"update"`
+	Watch              Watch    `toml:"watch"`
 }
 
 // Watch controls the watch command.
 type Watch struct {
 	// Delay is how long a file must stay unchanged before it is sorted.
-	Delay time.Duration `yaml:"delay"`
+	Delay time.Duration `toml:"delay"`
 	// PollInterval is how often files are checked for changes.
-	PollInterval time.Duration `yaml:"poll_interval"`
+	PollInterval time.Duration `toml:"poll_interval"`
 }
 
 // Update says where releases come from for the update command.
 type Update struct {
-	Repo          string `yaml:"repo"`
-	APIURL        string `yaml:"api_url"`
-	DownloadURL   string `yaml:"download_url"`
-	Binary        string `yaml:"binary"`
-	AssetTemplate string `yaml:"asset_template"`
-	Checksums     string `yaml:"checksums"`
+	Repo          string `toml:"repo"`
+	APIURL        string `toml:"api_url"`
+	DownloadURL   string `toml:"download_url"`
+	Binary        string `toml:"binary"`
+	AssetTemplate string `toml:"asset_template"`
+	Checksums     string `toml:"checksums"`
 }
 
 // Scan selects the sources that are read.
 type Scan struct {
-	Include []string `yaml:"include"`
-	Exclude []string `yaml:"exclude"`
+	Include []string `toml:"include"`
+	Exclude []string `toml:"exclude"`
 }
 
 // Sort controls the order of the list.
 type Sort struct {
-	By            string            `yaml:"by"`
-	CaseSensitive bool              `yaml:"case_sensitive"`
-	Fold          map[string]string `yaml:"fold"`
+	By            string            `toml:"by"`
+	CaseSensitive bool              `toml:"case_sensitive"`
+	Fold          map[string]string `toml:"fold"`
 }
 
 // Format controls how the list is written.
 type Format struct {
-	Indent             string `yaml:"indent"`
-	DefinitionCommand  string `yaml:"definition_command"`
-	EnvironmentOptions string `yaml:"environment_options"`
-	Width              string `yaml:"width"`
-	Newline            string `yaml:"newline"`
+	Indent             string `toml:"indent"`
+	DefinitionCommand  string `toml:"definition_command"`
+	EnvironmentOptions string `toml:"environment_options"`
+	Width              string `toml:"width"`
+	Newline            string `toml:"newline"`
 }
 
 // Defaults returns the built-in configuration.
 func Defaults() (*Config, error) {
-	return decode(defaultsYAML, &Config{}, "defaults.yml")
+	return decode(defaultsTOML, &Config{}, "defaults.toml")
 }
 
-// DefaultsYAML returns the embedded defaults text.
-func DefaultsYAML() []byte { return append([]byte(nil), defaultsYAML...) }
+// DefaultsTOML returns the embedded defaults text.
+func DefaultsTOML() []byte { return append([]byte(nil), defaultsTOML...) }
 
 func decode(data []byte, into *Config, name string) (*Config, error) {
-	dec := yaml.NewDecoder(bytes.NewReader(data))
-	dec.KnownFields(true)
-	if err := dec.Decode(into); err != nil && !errors.Is(err, io.EOF) {
+	md, err := toml.Decode(string(data), into)
+	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	if un := md.Undecoded(); len(un) > 0 {
+		return nil, fmt.Errorf("%s: unknown key %q", name, un[0].String())
 	}
 	return into, nil
 }
@@ -103,7 +103,7 @@ func Load(fsys fsx.FS, dir, path string) (cfg *Config, found string, err error) 
 		return nil, "", err
 	}
 	if path == "" {
-		path = search(fsys, dir, cfg.ConfigFile)
+		path = search(fsys, dir, cfg.ConfigFiles)
 	}
 	if path == "" {
 		return cfg, "", cfg.Validate()
@@ -118,17 +118,19 @@ func Load(fsys fsx.FS, dir, path string) (cfg *Config, found string, err error) 
 	return cfg, path, cfg.Validate()
 }
 
-func search(fsys fsx.FS, dir, name string) string {
+func search(fsys fsx.FS, dir string, names []string) string {
 	dir, err := filepath.Abs(dir)
 	if err != nil {
 		return ""
 	}
 	for {
-		p := filepath.Join(dir, name)
-		if _, err := fsys.ReadFile(p); err == nil {
-			return p
-		} else if !errors.Is(err, fs.ErrNotExist) {
-			return ""
+		for _, name := range names {
+			p := filepath.Join(dir, name)
+			if _, err := fsys.ReadFile(p); err == nil {
+				return p
+			} else if !errors.Is(err, fs.ErrNotExist) {
+				return ""
+			}
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
@@ -170,6 +172,9 @@ func (c *Config) Validate() error {
 		if !secureURL(raw) {
 			return fmt.Errorf("update: %q must be an https URL (http only for loopback)", raw)
 		}
+	}
+	if len(c.ConfigFiles) == 0 {
+		return errors.New("config_files must not be empty")
 	}
 	if c.Environment == "" || len(c.DefinitionCommands) == 0 || c.Format.DefinitionCommand == "" {
 		return errors.New("environment, definition_commands and format.definition_command must not be empty")

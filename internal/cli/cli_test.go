@@ -161,9 +161,9 @@ func TestErrorsAndExitCodes(t *testing.T) {
 func TestProjectConfigControlsFilesAndLayout(t *testing.T) {
 	t.Parallel()
 	dir := project(t, map[string]string{
-		".sokrat.yml": "files: [lists/a.tex]\nformat:\n  indent: \"    \"\n",
-		"lists/a.tex": unsorted,
-		"other.tex":   unsorted,
+		".sokrat.toml": "files = [\"lists/a.tex\"]\n[format]\nindent = \"    \"\n",
+		"lists/a.tex":  unsorted,
+		"other.tex":    unsorted,
 	})
 	if code, _, e := run(t, dir, nil, "sort"); code != ExitOK {
 		t.Fatalf("code=%d err=%q", code, e)
@@ -178,7 +178,7 @@ func TestProjectConfigControlsFilesAndLayout(t *testing.T) {
 func TestFilesInConfigAreRelativeToTheConfigFile(t *testing.T) {
 	t.Parallel()
 	dir := project(t, map[string]string{
-		".sokrat.yml":    "files: [lists/a.tex]\n",
+		"sokrat.toml":    "files = [\"lists/a.tex\"]\n",
 		"lists/a.tex":    unsorted,
 		"chapters/x.tex": "text",
 	})
@@ -193,7 +193,7 @@ func TestFilesInConfigAreRelativeToTheConfigFile(t *testing.T) {
 
 func TestDoctorExitCodes(t *testing.T) {
 	t.Parallel()
-	healthy := project(t, map[string]string{"abbr.tex": sorted, ".sokrat.yml": "language: en\n"})
+	healthy := project(t, map[string]string{"abbr.tex": sorted, ".sokrat.toml": "language = \"en\"\n"})
 	// A development build is a warning, so the exit code is 1 and the list line says sorted.
 	code, out, _ := run(t, healthy, nil, "doctor")
 	if code != ExitFindings || !strings.Contains(out, "3 entries, sorted") {
@@ -207,7 +207,7 @@ func TestDoctorExitCodes(t *testing.T) {
 
 func TestUpdateCheckWithUnreachableHost(t *testing.T) {
 	t.Parallel()
-	dir := project(t, map[string]string{".sokrat.yml": "update:\n  api_url: http://127.0.0.1:1\n"})
+	dir := project(t, map[string]string{".sokrat.toml": "[update]\napi_url = \"http://127.0.0.1:1\"\n"})
 	code, _, errOut := run(t, dir, nil, "update", "--check")
 	if code != ExitIO || !strings.Contains(errOut, "update failed") {
 		t.Fatalf("code=%d err=%q", code, errOut)

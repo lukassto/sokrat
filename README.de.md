@@ -57,7 +57,7 @@ sokrat sort --check                          # Exit 1, wenn eine Datei nicht sor
 sokrat check                                 # ungenutzte und undefinierte Abkürzungen im Projekt
 ```
 
-Lege eine `.sokrat.yml` neben deine `main.tex`, damit sokrat weiß, wo die Liste liegt. Siehe [Getting started](docs/tutorials/getting-started.md) (englisch).
+Lege eine `.sokrat.toml` neben deine `main.tex`, damit sokrat weiß, wo die Liste liegt. Siehe [Getting started](docs/tutorials/getting-started.md) (englisch).
 
 ## Befehle
 
@@ -76,24 +76,34 @@ Globale Optionen sind `--config DATEI` und `--lang en|de|ru`. Die Umgebungsvaria
 
 ## Konfiguration
 
-sokrat sucht `.sokrat.yml` ab dem aktuellen Verzeichnis aufwärts. Die Standardwerte sind eingebaut, die Datei nennt also nur Abweichungen.
+sokrat sucht `.sokrat.toml` oder `sokrat.toml` ab dem aktuellen Verzeichnis aufwärts. Die Standardwerte sind eingebaut, die Datei nennt also nur Abweichungen.
 
-```yaml
-language: auto            # auto | en | de | ru
-package: acronym
-files:
-  - chapters/abbreviation.tex
-scan:
-  include: ["**/*.tex"]
-  exclude: ["build/**"]
-sort:
-  by: short               # short | key
-  case_sensitive: false
-  fold: { "ä": "a", "ö": "o", "ü": "u", "ß": "ss", "ё": "е" }
-format:
-  indent: "\t"
-  environment_options: "\\itemsep0pt"
-  width: longest          # longest | none
+```toml
+language = "auto"         # "auto", "en", "de" or "ru"
+files = ["chapters/abbreviation.tex"]
+
+[scan]
+include = ["**/*.tex"]
+exclude = ["build/**"]
+
+[sort]
+by = "short"              # "short" or "key"
+case_sensitive = false
+
+[sort.fold]
+"ä" = "a"
+"ö" = "o"
+"ü" = "u"
+"ß" = "ss"
+"ё" = "е"
+
+[format]
+indent = "\t"
+environment_options = '\itemsep0pt'
+width = "longest"         # "longest" or "none"
+
+[watch]
+delay = "30s"
 ```
 
 Die vollständige Referenz steht in [docs/reference/config.md](docs/reference/config.md).

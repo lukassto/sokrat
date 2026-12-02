@@ -14,7 +14,7 @@ cli.usage.main: |
     version   показать версию
 
   Общие флаги:
-    --config ФАЙЛ   использовать этот файл вместо поиска .sokrat.yml
+    --config ФАЙЛ   использовать этот файл вместо поиска .sokrat.toml
     --lang КОД      язык сообщений: en, de или ru
 
   "sokrat <команда> -h" показывает флаги команды.
@@ -35,7 +35,7 @@ err.read: "не удаётся прочитать {path}: {error}"
 err.write: "не удаётся записать {path}: {error}"
 err.parse: "{path}:{line}: {detail}"
 err.no_environment: "{path}: окружение со списком сокращений не найдено"
-err.no_files: "файл со списком сокращений не найден; укажите файл или задайте \"files\" в .sokrat.yml"
+err.no_files: "файл со списком сокращений не найден; укажите файл или задайте \"files\" в .sokrat.toml"
 err.duplicate_key: "{path}: ключ \"{key}\" уже определён"
 err.bad_lang: "неизвестный язык: {lang}"
 
@@ -59,12 +59,12 @@ doctor.label.ok: "ok  "
 doctor.label.warn: "warn"
 doctor.label.fail: "FAIL"
 doctor.config.ok: "конфигурация: {path}"
-doctor.config.warn: "конфигурация: .sokrat.yml не найден, используются встроенные значения"
+doctor.config.warn: "конфигурация: .sokrat.toml не найден, используются встроенные значения"
 doctor.language.ok: "язык: {lang}"
 doctor.version.ok: "версия: {version}"
 doctor.version.warn: "версия: {version} (сборка для разработки, update не может сравнить)"
 doctor.scan.fail: "не удаётся просмотреть проект: {error}"
-doctor.lists.warn: "файл со списком сокращений не найден; задайте \"files\" в .sokrat.yml"
+doctor.lists.warn: "файл со списком сокращений не найден; задайте \"files\" в .sokrat.toml"
 doctor.list_parse.fail: "{path}:{line}: {detail}"
 doctor.list_read.fail: "{path}: {error}"
 doctor.list_sorted.ok: "{path}: записей {count}, отсортирован"

@@ -15,7 +15,7 @@ cli.usage.main: |
     version   print the version
 
   global flags:
-    --config FILE   use this config file instead of searching .sokrat.yml
+    --config FILE   use this config file instead of searching .sokrat.toml
     --lang CODE     message language: en, de or ru
 
   Run "sokrat <command> -h" for the flags of a command.
@@ -36,7 +36,7 @@ err.read: "cannot read {path}: {error}"
 err.write: "cannot write {path}: {error}"
 err.parse: "{path}:{line}: {detail}"
 err.no_environment: "{path}: no acronym environment found"
-err.no_files: "no file with an acronym list found; pass a file or set \"files\" in .sokrat.yml"
+err.no_files: "no file with an acronym list found; pass a file or set \"files\" in .sokrat.toml"
 err.duplicate_key: "{path}: the key \"{key}\" is already defined"
 err.bad_lang: "unknown language: {lang}"
 
@@ -60,12 +60,12 @@ doctor.label.ok: "ok  "
 doctor.label.warn: "warn"
 doctor.label.fail: "FAIL"
 doctor.config.ok: "config: {path}"
-doctor.config.warn: "config: no .sokrat.yml found, using the built-in defaults"
+doctor.config.warn: "config: no .sokrat.toml found, using the built-in defaults"
 doctor.language.ok: "language: {lang}"
 doctor.version.ok: "version: {version}"
 doctor.version.warn: "version: {version} (a development build, update cannot compare)"
 doctor.scan.fail: "cannot scan the project: {error}"
-doctor.lists.warn: "no file with an acronym list found; set \"files\" in .sokrat.yml"
+doctor.lists.warn: "no file with an acronym list found; set \"files\" in .sokrat.toml"
 doctor.list_parse.fail: "{path}:{line}: {detail}"
 doctor.list_read.fail: "{path}: {error}"
 doctor.list_sorted.ok: "{path}: {count} entries, sorted"

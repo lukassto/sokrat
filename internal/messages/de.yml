@@ -14,7 +14,7 @@ cli.usage.main: |
     version   Version ausgeben
 
   Globale Optionen:
-    --config DATEI   diese Config statt der Suche nach .sokrat.yml verwenden
+    --config DATEI   diese Config statt der Suche nach .sokrat.toml verwenden
     --lang CODE      Sprache der Meldungen: en, de oder ru
 
   "sokrat <Befehl> -h" zeigt die Optionen eines Befehls.
@@ -35,7 +35,7 @@ err.read: "{path} kann nicht gelesen werden: {error}"
 err.write: "{path} kann nicht geschrieben werden: {error}"
 err.parse: "{path}:{line}: {detail}"
 err.no_environment: "{path}: keine Akronym-Umgebung gefunden"
-err.no_files: "keine Datei mit einer Akronymliste gefunden; Datei angeben oder \"files\" in .sokrat.yml setzen"
+err.no_files: "keine Datei mit einer Akronymliste gefunden; Datei angeben oder \"files\" in .sokrat.toml setzen"
 err.duplicate_key: "{path}: der Schlüssel \"{key}\" ist schon definiert"
 err.bad_lang: "unbekannte Sprache: {lang}"
 
@@ -59,12 +59,12 @@ doctor.label.ok: "ok  "
 doctor.label.warn: "warn"
 doctor.label.fail: "FAIL"
 doctor.config.ok: "Config: {path}"
-doctor.config.warn: "Config: keine .sokrat.yml gefunden, eingebaute Standardwerte aktiv"
+doctor.config.warn: "Config: keine .sokrat.toml gefunden, eingebaute Standardwerte aktiv"
 doctor.language.ok: "Sprache: {lang}"
 doctor.version.ok: "Version: {version}"
 doctor.version.warn: "Version: {version} (Entwicklungsstand, update kann nicht vergleichen)"
 doctor.scan.fail: "Projekt kann nicht durchsucht werden: {error}"
-doctor.lists.warn: "keine Datei mit einer Akronymliste gefunden; \"files\" in .sokrat.yml setzen"
+doctor.lists.warn: "keine Datei mit einer Akronymliste gefunden; \"files\" in .sokrat.toml setzen"
 doctor.list_parse.fail: "{path}:{line}: {detail}"
 doctor.list_read.fail: "{path}: {error}"
 doctor.list_sorted.ok: "{path}: {count} Einträge, sortiert"

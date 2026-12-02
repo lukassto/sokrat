@@ -57,7 +57,7 @@ sokrat sort --check                          # код 1, если файл не 
 sokrat check                                 # неиспользуемые и неопределённые сокращения в проекте
 ```
 
-Положите `.sokrat.yml` рядом с `main.tex`, чтобы sokrat знал, где лежит список. См. [Getting started](docs/tutorials/getting-started.md) (на английском).
+Положите `.sokrat.toml` рядом с `main.tex`, чтобы sokrat знал, где лежит список. См. [Getting started](docs/tutorials/getting-started.md) (на английском).
 
 ## Команды
 
@@ -76,24 +76,34 @@ sokrat check                                 # неиспользуемые и �
 
 ## Конфигурация
 
-sokrat ищет `.sokrat.yml` от текущего каталога вверх. Значения по умолчанию встроены, поэтому в файле нужны только отличия.
+sokrat ищет `.sokrat.toml` или `sokrat.toml` от текущего каталога вверх. Значения по умолчанию встроены, поэтому в файле нужны только отличия.
 
-```yaml
-language: auto            # auto | en | de | ru
-package: acronym
-files:
-  - chapters/abbreviation.tex
-scan:
-  include: ["**/*.tex"]
-  exclude: ["build/**"]
-sort:
-  by: short               # short | key
-  case_sensitive: false
-  fold: { "ä": "a", "ö": "o", "ü": "u", "ß": "ss", "ё": "е" }
-format:
-  indent: "\t"
-  environment_options: "\\itemsep0pt"
-  width: longest          # longest | none
+```toml
+language = "auto"         # "auto", "en", "de" or "ru"
+files = ["chapters/abbreviation.tex"]
+
+[scan]
+include = ["**/*.tex"]
+exclude = ["build/**"]
+
+[sort]
+by = "short"              # "short" or "key"
+case_sensitive = false
+
+[sort.fold]
+"ä" = "a"
+"ö" = "o"
+"ü" = "u"
+"ß" = "ss"
+"ё" = "е"
+
+[format]
+indent = "\t"
+environment_options = '\itemsep0pt'
+width = "longest"         # "longest" or "none"
+
+[watch]
+delay = "30s"
 ```
 
 Полное описание в [docs/reference/config.md](docs/reference/config.md).

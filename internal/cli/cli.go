@@ -13,7 +13,7 @@ import (
 	"slices"
 	"time"
 
-	"go.yaml.in/yaml/v3"
+	"github.com/BurntSushi/toml"
 
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/acronym"
 	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/check"
@@ -169,8 +169,10 @@ func Run(env Env) int {
 	case "update":
 		return a.update(updateCheck)
 	case "config":
-		out, _ := yaml.Marshal(cfg)
-		_, _ = env.Stdout.Write(out)
+		if err := toml.NewEncoder(env.Stdout).Encode(cfg); err != nil {
+			fmt.Fprintln(env.Stderr, a.msg.Text("err.write", "path", "config", "error", err.Error()))
+			return ExitIO
+		}
 		return ExitOK
 	default:
 		fmt.Fprintln(env.Stdout, a.msg.Text("version.line",

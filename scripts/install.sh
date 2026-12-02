@@ -659,7 +659,7 @@ do_uninstall() {
   if [ "$_cd" = 1 ]; then
     rmdir "$DATADIR" 2>/dev/null && step "removed" "$DATADIR (created by the installer, now empty)"
   fi
-  say "  Your project files and any .sokrat.yml were not touched by this script."
+  say "  Your project files and any .sokrat.toml were not touched by this script."
 }
 
 # ----------------------------------------------------------------------- main

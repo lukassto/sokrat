@@ -10,6 +10,7 @@ Other languages: [Deutsch](de/README.md), [Русский](ru/README.md).
 - **You maintain a project with CI.** Read [Use sokrat in CI](how-to/ci.md) and [Use sokrat as a pre-commit hook](how-to/pre-commit.md).
 - **You used the old Python script.** Read [Migrate from the Python script](how-to/migrate-from-python.md).
 - **You want to know what it does to your files.** Read [File format](reference/file-format.md) and [How sorting works](explanation/how-sorting-works.md).
+- **You are an AI coding agent.** Read [Using sokrat as an AI coding agent](agents/README.md).
 - **Something fails.** Read [Troubleshooting](troubleshooting.md).
 
 ## Tutorials
@@ -41,6 +42,11 @@ Other languages: [Deutsch](de/README.md), [Русский](ru/README.md).
 - [Architecture](explanation/architecture.md)
 - [Design decisions](explanation/design-decisions.md)
 - [Roadmap](explanation/roadmap.md)
+
+## For agents
+
+- [Using sokrat as an AI coding agent](agents/README.md)
+- [llms.txt](../llms.txt): the index for language models
 
 ## More
 

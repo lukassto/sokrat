@@ -72,7 +72,7 @@ Lege eine `.sokrat.toml` neben deine `main.tex`, damit sokrat weiß, wo die List
 | `sokrat config` | Die wirksame Konfiguration ausgeben. |
 | `sokrat version` | Die Version ausgeben. |
 
-Globale Optionen sind `--config DATEI` und `--lang en|de|ru`. Die Umgebungsvariablen `SOKRAT_CONFIG` und `SOKRAT_LANG` tun dasselbe. Meldungen gibt es auf Englisch, Deutsch und Russisch. Die Exit-Codes stehen in [docs/reference/exit-codes.md](docs/reference/exit-codes.md).
+Globale Optionen sind `--config DATEI` und `--lang en|de|ru`. Die Umgebungsvariablen `SOKRAT_CONFIG` und `SOKRAT_LANG` tun dasselbe. Meldungen gibt es auf Englisch, Deutsch und Russisch. Die Exit-Codes stehen in [docs/reference/exit-codes.md](docs/reference/exit-codes.md). KI-Coding-Agenten finden eine kurze Anleitung in [docs/agents/README.md](docs/agents/README.md) (englisch) und einen Index für Sprachmodelle in [llms.txt](llms.txt).
 
 ## Konfiguration
 

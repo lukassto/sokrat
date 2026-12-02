@@ -72,7 +72,7 @@ sokrat check                                 # неиспользуемые и �
 | `sokrat config` | Печатает действующую конфигурацию. |
 | `sokrat version` | Печатает версию. |
 
-Глобальные флаги: `--config ФАЙЛ` и `--lang en|de|ru`. То же делают переменные окружения `SOKRAT_CONFIG` и `SOKRAT_LANG`. Сообщения доступны на английском, немецком и русском. Коды завершения описаны в [docs/reference/exit-codes.md](docs/reference/exit-codes.md).
+Глобальные флаги: `--config ФАЙЛ` и `--lang en|de|ru`. То же делают переменные окружения `SOKRAT_CONFIG` и `SOKRAT_LANG`. Сообщения доступны на английском, немецком и русском. Коды завершения описаны в [docs/reference/exit-codes.md](docs/reference/exit-codes.md). Для ИИ-агентов есть короткое руководство в [docs/agents/README.md](docs/agents/README.md) (на английском) и индекс для языковых моделей в [llms.txt](llms.txt).
 
 ## Конфигурация
 

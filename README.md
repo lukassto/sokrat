@@ -72,7 +72,7 @@ Put a `.sokrat.toml` next to your `main.tex` to tell sokrat where the list lives
 | `sokrat config` | Print the effective configuration. |
 | `sokrat version` | Print the version. |
 
-Global flags are `--config FILE` and `--lang en|de|ru`. The environment variables `SOKRAT_CONFIG` and `SOKRAT_LANG` do the same. Messages come in English, German and Russian. Exit codes are in [docs/reference/exit-codes.md](docs/reference/exit-codes.md).
+Global flags are `--config FILE` and `--lang en|de|ru`. The environment variables `SOKRAT_CONFIG` and `SOKRAT_LANG` do the same. Messages come in English, German and Russian. Exit codes are in [docs/reference/exit-codes.md](docs/reference/exit-codes.md). AI coding agents find a short guide in [docs/agents/README.md](docs/agents/README.md) and an index for language models in [llms.txt](llms.txt).
 
 ## Configuration
 

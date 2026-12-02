@@ -1,0 +1,7 @@
+title = "sokrat"
+
+[extend]
+useDefault = true
+
+# Test fixtures that look like secrets are generated at test time, so no
+# allowlist is needed here.

@@ -1,0 +1,133 @@
+# Deutsche Texte von sokrat. Gleiche Schlüssel und Platzhalter wie en.yml.
+
+cli.usage.main: |
+  Aufruf: sokrat <Befehl> [Optionen]
+
+  Befehle:
+    init      Projekt einrichten: sokrat auf die .tex-Datei mit der Liste zeigen
+    sort      Akronymliste in einer oder mehreren Dateien sortieren
+    add       Akronym hinzufügen und die Liste sortiert halten
+    check     ungenutzte, undefinierte und doppelte Akronyme finden
+    config    wirksame Konfiguration ausgeben
+    watch     eine Datei automatisch sortieren, wenn sie sich nicht mehr ändert
+    doctor    Einrichtung des Projekts prüfen
+    update    sokrat auf das neueste Release aktualisieren
+    version   Version ausgeben
+
+  Globale Optionen:
+    --config DATEI   diese Config statt der Suche nach .sokrat.toml verwenden
+    --lang CODE      Sprache der Meldungen: en, de oder ru
+
+  "sokrat <Befehl> -h" zeigt die Optionen eines Befehls.
+cli.usage.sort: "Aufruf: sokrat sort [--check] [--diff] [Dateien...]"
+cli.usage.add: "Aufruf: sokrat add [--file DATEI] <Schlüssel> <Kurzform> <Langform>"
+cli.usage.check: "Aufruf: sokrat check [--root VERZEICHNIS]"
+cli.flag.check: "nichts schreiben, Exit 1 wenn eine Datei nicht sortiert ist"
+cli.flag.diff: "Änderungen anzeigen statt schreiben"
+cli.flag.file: "Datei mit der Liste (Standard: files aus der Config)"
+cli.flag.root: "Projektverzeichnis, das durchsucht wird"
+cli.flag.config: "zu verwendende Config-Datei"
+cli.flag.lang: "Sprache der Meldungen: en, de oder ru"
+
+err.unknown_command: "unbekannter Befehl: {name}"
+err.missing_args: "Argumente fehlen"
+err.config: "Config: {error}"
+err.read: "{path} kann nicht gelesen werden: {error}"
+err.write: "{path} kann nicht geschrieben werden: {error}"
+err.parse: "{path}:{line}: {detail}"
+err.no_environment: "{path}: keine Akronym-Umgebung gefunden"
+err.no_files: "keine Datei mit einer Akronymliste gefunden; Datei angeben oder \"files\" in .sokrat.toml setzen"
+err.duplicate_key: "{path}: der Schlüssel \"{key}\" ist schon definiert"
+err.negative_delay: "die Wartezeit darf nicht negativ sein: {value}"
+err.invalid_entry: "Eintrag kann nicht hinzugefügt werden, {field}: {reason}"
+err.would_corrupt: "{path}: die neue Liste ließe sich nicht korrekt zurücklesen, nichts wurde geschrieben"
+entry.field.key: "Schlüssel"
+entry.field.short: "Kurzform"
+entry.field.long: "Langform"
+entry.reason.empty: "darf nicht leer sein"
+entry.reason.separator: "darf keine Leerzeichen oder Kommas enthalten"
+entry.reason.newline: "darf keinen Zeilenumbruch enthalten"
+entry.reason.unbalanced: "hat unausgeglichene geschweifte oder eckige Klammern"
+entry.reason.percent: "enthält ein unmaskiertes %, das LaTeX als Kommentar liest (\\% schreiben)"
+err.bad_lang: "unbekannte Sprache: {lang}"
+
+sort.done: "{path}: {count} Einträge sortiert"
+sort.unchanged: "{path}: bereits sortiert ({count} Einträge)"
+sort.newline_only: "nur die Zeilenenden würden sich ändern (siehe format.newline)"
+sort.unsorted: "{path}: nicht sortiert"
+
+add.done: "{path}: \"{key}\" ({short}) hinzugefügt, {count} Einträge"
+
+check.unused: "{path}:{line}: ungenutztes Akronym \"{key}\""
+check.undefined: "{path}:{line}: undefiniertes Akronym \"{key}\""
+check.duplicate: "{path}:{line}: doppelter Schlüssel \"{key}\" (zuerst bei {first})"
+check.ok: "{count} Akronyme definiert, keine Probleme gefunden"
+check.summary: "{unused} ungenutzt, {undefined} undefiniert, {duplicate} doppelt"
+
+cli.usage.doctor: "Aufruf: sokrat doctor"
+cli.usage.update: "Aufruf: sokrat update [--check]"
+cli.flag.update_check: "nur melden, ob es ein neueres Release gibt, Exit 1 wenn ja"
+
+doctor.label.ok: "ok  "
+doctor.label.warn: "warn"
+doctor.label.fail: "FAIL"
+doctor.config.ok: "Config: {path}"
+doctor.config.warn: "Config: keine .sokrat.toml gefunden, eingebaute Standardwerte aktiv"
+doctor.language.ok: "Sprache: {lang}"
+doctor.version.ok: "Version: {version}"
+doctor.version.warn: "Version: {version} (Entwicklungsstand, update kann nicht vergleichen)"
+doctor.scan.fail: "Projekt kann nicht durchsucht werden: {error}"
+doctor.lists.warn: "keine Datei mit einer Akronymliste gefunden; \"files\" in .sokrat.toml setzen"
+doctor.list_parse.fail: "{path}:{line}: {detail}"
+doctor.list_read.fail: "{path}: {error}"
+doctor.list_sorted.ok: "{path}: {count} Einträge, sortiert"
+doctor.list_sorted.warn: "{path}: {count} Einträge, nicht sortiert (sokrat sort ausführen)"
+doctor.summary: "{ok} ok, {warn} Warnungen, {fail} Fehler"
+
+update.current: "sokrat {version} ist das aktuelle Release"
+update.available: "Update verfügbar: {current} -> {latest} (sokrat update ausführen)"
+update.done: "aktualisiert {current} -> {latest}: {path}"
+update.unknown_version: "dies ist ein Entwicklungsstand ({version}); neuestes Release ist {latest}. Ein Release mit install.sh installieren"
+update.failed: "Update fehlgeschlagen: {error}"
+update.checksum: "das heruntergeladene Archiv für {latest} passt nicht zu checksums.txt, nichts wurde geändert"
+update.no_asset: "kein Release-Archiv für {os}/{arch}"
+
+cli.usage.watch: "Aufruf: sokrat watch [--delay DAUER] [Dateien...]"
+cli.flag.delay: "Ruhezeit nach der letzten Änderung vor dem Sortieren, zum Beispiel 30s oder 2m (Standard: watch.delay)"
+
+watch.started: "überwache {count} Datei(en), sortiere {delay} nach der letzten Änderung; Beenden mit Strg-C"
+watch.changed: "{path}: geändert, sortiere in {delay}, falls sie sich nicht erneut ändert"
+watch.failed: "{path}: {error}"
+watch.stopped: "beendet"
+
+err.update_in_project: "{error}. Update-Einstellungen werden nur in der Benutzer-Config ({user}, unter $XDG_CONFIG_HOME oder deinem Home-Verzeichnis), in einer Datei mit --config oder SOKRAT_CONFIG oder in den eingebauten Standardwerten akzeptiert"
+update.source: "lade {latest} von {host} ({repo})"
+update.verified: "Build-Provenance mit {tool} geprüft"
+update.unverified: "Warnung: Build-Provenance wurde NICHT geprüft ({tool} nicht gefunden); nur die SHA-256-Prüfsumme wurde kontrolliert. {tool} installieren oder scripts/install.sh verwenden"
+update.attestation_failed: "Prüfung der Build-Provenance fehlgeschlagen, nichts wurde geändert: {error}"
+update.no_attestation_tool: "{tool} wird für die Prüfung der Build-Provenance gebraucht (update.require_attestation), wurde aber nicht gefunden; nichts wurde geändert"
+
+cli.usage.init: "Aufruf: sokrat init [--file PFAD] [--yes] [--force]"
+cli.flag.init_file: "Pfad der .tex-Datei mit der Akronymliste (wird angelegt, falls sie fehlt)"
+cli.flag.yes: "nicht fragen, die im Projekt gefundene Liste oder den Standardpfad nehmen"
+cli.flag.force: "vorhandene Projekt-Config überschreiben und Pfade außerhalb des Arbeitsverzeichnisses erlauben"
+
+init.prompt_file: "Pfad der .tex-Datei mit deiner Akronymliste [{default}]: "
+init.found_many: "{count} Akronymlisten gefunden, vorgeschlagen wird {path}"
+init.created_list: "{path}: leere Akronymliste angelegt"
+init.using_list: "{path}: vorhandene Akronymliste wird verwendet ({count} Einträge)"
+init.wrote_config: "{path}: geschrieben"
+init.next: |
+  Nächste Schritte:
+    sokrat add eu EU "Europäische Union"   Eintrag an der richtigen Stelle hinzufügen
+    sokrat sort                            {path} sortieren
+    sokrat check                           ungenutzte und undefinierte Akronyme finden
+    sokrat doctor                          die Einrichtung prüfen
+err.init_no_file: "keine Akronymliste gefunden und nichts zu fragen: --file PFAD oder --yes angeben"
+err.init_config_exists: "{path} existiert schon; mit --force überschreiben"
+err.init_outside: "{path} liegt außerhalb des Arbeitsverzeichnisses; mit --force erlauben"
+err.init_extension: "{path}: der Dateiname muss auf {extension} enden"
+err.init_dir: "{path} ist ein Verzeichnis, keine Datei"
+err.init_not_list: "{path}: die Datei existiert, enthält aber keine Akronym-Umgebung und wurde nicht geändert"
+
+version.line: "sokrat {version} ({commit}, {date})"

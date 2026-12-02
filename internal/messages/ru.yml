@@ -1,0 +1,133 @@
+# Русские тексты sokrat. Те же ключи и подстановки, что в en.yml.
+
+cli.usage.main: |
+  Использование: sokrat <команда> [флаги]
+
+  Команды:
+    init      настроить проект: указать sokrat .tex файл со списком
+    sort      отсортировать список сокращений в одном или нескольких файлах
+    add       добавить сокращение и сохранить сортировку
+    check     найти неиспользуемые, неопределённые и повторяющиеся сокращения
+    config    показать действующую конфигурацию
+    watch     автоматически сортировать файл, когда он перестал меняться
+    doctor    проверить настройку проекта
+    update    обновить sokrat до последнего релиза
+    version   показать версию
+
+  Общие флаги:
+    --config ФАЙЛ   использовать этот файл вместо поиска .sokrat.toml
+    --lang КОД      язык сообщений: en, de или ru
+
+  "sokrat <команда> -h" показывает флаги команды.
+cli.usage.sort: "Использование: sokrat sort [--check] [--diff] [файлы...]"
+cli.usage.add: "Использование: sokrat add [--file ФАЙЛ] <ключ> <сокращение> <расшифровка>"
+cli.usage.check: "Использование: sokrat check [--root КАТАЛОГ]"
+cli.flag.check: "ничего не писать, код 1 если файл не отсортирован"
+cli.flag.diff: "показать изменения вместо записи"
+cli.flag.file: "файл со списком (по умолчанию files из конфигурации)"
+cli.flag.root: "каталог проекта для проверки"
+cli.flag.config: "используемый файл конфигурации"
+cli.flag.lang: "язык сообщений: en, de или ru"
+
+err.unknown_command: "неизвестная команда: {name}"
+err.missing_args: "не хватает аргументов"
+err.config: "конфигурация: {error}"
+err.read: "не удаётся прочитать {path}: {error}"
+err.write: "не удаётся записать {path}: {error}"
+err.parse: "{path}:{line}: {detail}"
+err.no_environment: "{path}: окружение со списком сокращений не найдено"
+err.no_files: "файл со списком сокращений не найден; укажите файл или задайте \"files\" в .sokrat.toml"
+err.duplicate_key: "{path}: ключ \"{key}\" уже определён"
+err.negative_delay: "задержка не может быть отрицательной: {value}"
+err.invalid_entry: "не удаётся добавить запись, {field}: {reason}"
+err.would_corrupt: "{path}: новый список нельзя было бы прочитать обратно, ничего не записано"
+entry.field.key: "ключ"
+entry.field.short: "сокращение"
+entry.field.long: "расшифровка"
+entry.reason.empty: "не может быть пустым"
+entry.reason.separator: "не может содержать пробелы или запятые"
+entry.reason.newline: "не может содержать перевод строки"
+entry.reason.unbalanced: "несбалансированные фигурные или квадратные скобки"
+entry.reason.percent: "содержит неэкранированный %, который LaTeX читает как комментарий (пишите \\%)"
+err.bad_lang: "неизвестный язык: {lang}"
+
+sort.done: "{path}: отсортировано записей: {count}"
+sort.unchanged: "{path}: уже отсортирован (записей: {count})"
+sort.newline_only: "изменились бы только концы строк (см. format.newline)"
+sort.unsorted: "{path}: не отсортирован"
+
+add.done: "{path}: добавлено \"{key}\" ({short}), записей: {count}"
+
+check.unused: "{path}:{line}: неиспользуемое сокращение \"{key}\""
+check.undefined: "{path}:{line}: неопределённое сокращение \"{key}\""
+check.duplicate: "{path}:{line}: повторяющийся ключ \"{key}\" (впервые в {first})"
+check.ok: "определено сокращений: {count}, проблем не найдено"
+check.summary: "неиспользуемых: {unused}, неопределённых: {undefined}, повторов: {duplicate}"
+
+cli.usage.doctor: "Использование: sokrat doctor"
+cli.usage.update: "Использование: sokrat update [--check]"
+cli.flag.update_check: "только сообщить, есть ли новый релиз, код 1 если есть"
+
+doctor.label.ok: "ok  "
+doctor.label.warn: "warn"
+doctor.label.fail: "FAIL"
+doctor.config.ok: "конфигурация: {path}"
+doctor.config.warn: "конфигурация: .sokrat.toml не найден, используются встроенные значения"
+doctor.language.ok: "язык: {lang}"
+doctor.version.ok: "версия: {version}"
+doctor.version.warn: "версия: {version} (сборка для разработки, update не может сравнить)"
+doctor.scan.fail: "не удаётся просмотреть проект: {error}"
+doctor.lists.warn: "файл со списком сокращений не найден; задайте \"files\" в .sokrat.toml"
+doctor.list_parse.fail: "{path}:{line}: {detail}"
+doctor.list_read.fail: "{path}: {error}"
+doctor.list_sorted.ok: "{path}: записей {count}, отсортирован"
+doctor.list_sorted.warn: "{path}: записей {count}, не отсортирован (выполните: sokrat sort)"
+doctor.summary: "ok: {ok}, предупреждений: {warn}, ошибок: {fail}"
+
+update.current: "sokrat {version} это последний релиз"
+update.available: "доступно обновление: {current} -> {latest} (выполните: sokrat update)"
+update.done: "обновлено {current} -> {latest}: {path}"
+update.unknown_version: "это сборка для разработки ({version}); последний релиз {latest}. Установите релиз через install.sh"
+update.failed: "обновление не удалось: {error}"
+update.checksum: "скачанный архив для {latest} не совпадает с checksums.txt, ничего не изменено"
+update.no_asset: "нет архива релиза для {os}/{arch}"
+
+cli.usage.watch: "Использование: sokrat watch [--delay ДЛИТЕЛЬНОСТЬ] [файлы...]"
+cli.flag.delay: "пауза после последнего изменения перед сортировкой, например 30s или 2m (по умолчанию watch.delay)"
+
+watch.started: "слежу за файлами: {count}, сортировка через {delay} после последнего изменения; выход: Ctrl-C"
+watch.changed: "{path}: изменён, сортировка через {delay}, если он не изменится снова"
+watch.failed: "{path}: {error}"
+watch.stopped: "остановлено"
+
+err.update_in_project: "{error}. Настройки обновления принимаются только в пользовательской конфигурации ({user}, в $XDG_CONFIG_HOME или домашнем каталоге), в файле из --config или SOKRAT_CONFIG либо во встроенных значениях"
+update.source: "загружаю {latest} с {host} ({repo})"
+update.verified: "происхождение сборки проверено с помощью {tool}"
+update.unverified: "предупреждение: происхождение сборки НЕ проверено ({tool} не найден); проверена только контрольная сумма SHA-256. Установите {tool} или используйте scripts/install.sh"
+update.attestation_failed: "проверка происхождения сборки не удалась, ничего не изменено: {error}"
+update.no_attestation_tool: "для проверки происхождения сборки нужен {tool} (update.require_attestation), но он не найден; ничего не изменено"
+
+cli.usage.init: "Использование: sokrat init [--file ПУТЬ] [--yes] [--force]"
+cli.flag.init_file: "путь к .tex файлу со списком сокращений (создаётся, если его нет)"
+cli.flag.yes: "не спрашивать, взять найденный в проекте список или путь по умолчанию"
+cli.flag.force: "перезаписать существующую конфигурацию проекта и разрешить путь вне рабочего каталога"
+
+init.prompt_file: "Путь к .tex файлу со списком сокращений [{default}]: "
+init.found_many: "найдено списков сокращений: {count}, предлагается {path}"
+init.created_list: "{path}: создан пустой список сокращений"
+init.using_list: "{path}: используется существующий список сокращений (записей: {count})"
+init.wrote_config: "{path}: записан"
+init.next: |
+  Дальше:
+    sokrat add eu ЕС "Европейский союз"   добавить запись на своё место
+    sokrat sort                           отсортировать {path}
+    sokrat check                          найти неиспользуемые и неопределённые сокращения
+    sokrat doctor                         проверить настройку
+err.init_no_file: "список сокращений не найден и спросить не у кого: укажите --file ПУТЬ или --yes"
+err.init_config_exists: "{path} уже существует; для перезаписи используйте --force"
+err.init_outside: "{path} вне рабочего каталога; разрешить можно через --force"
+err.init_extension: "{path}: имя файла должно заканчиваться на {extension}"
+err.init_dir: "{path} это каталог, а не файл"
+err.init_not_list: "{path}: файл существует, но в нём нет окружения со списком сокращений, он не изменён"
+
+version.line: "sokrat {version} ({commit}, {date})"

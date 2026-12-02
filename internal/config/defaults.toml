@@ -1,0 +1,130 @@
+# Built-in defaults of sokrat. A project file .sokrat.toml (or sokrat.toml)
+# overrides single keys; tables such as [sort.fold] are merged, lists are
+# replaced. Nothing in the code base is hardcoded: file names, command names,
+# folding rules and layout live here.
+
+# Language of messages: "auto" (from SOKRAT_LANG, then LC_ALL/LANG), "en", "de", "ru".
+language = "auto"
+
+# Names of the project config file, searched upward from the working
+# directory in this order (the first one found in a directory wins).
+config_files = [".sokrat.toml", "sokrat.toml"]
+
+# User-level config, merged under the project file: <user_config_home>/<user_config_file>
+# below $HOME, or <user_config_file> below $XDG_CONFIG_HOME when that is set.
+# Only the built-in defaults decide where it lives.
+user_config_home = ".config"
+user_config_file = "sokrat/config.toml"
+
+# Definition syntax. Only "acronym" is supported at the moment.
+package = "acronym"
+
+# Files that hold the acronym list, relative to the config file.
+# Empty means: discover them by scanning.
+files = []
+
+# The LaTeX environment that wraps the list.
+environment = "acronym"
+
+# Commands that define an acronym: \cmd{key}[short]{long}.
+definition_commands = ["acro", "newacro", "acrodef"]
+
+# Commands that use an acronym: \cmd{key} or \cmd*{key}.
+usage_commands = [
+  "ac", "Ac", "acs", "Acs", "acl", "Acl", "acf", "Acf", "acp", "Acp",
+  "acsp", "Acsp", "aclp", "Aclp", "acfp", "Acfp", "acuse", "iac", "Iac",
+]
+
+[scan]
+# Globs (slash style, ** allowed) of the LaTeX sources that sokrat reads.
+include = ["**/*.tex"]
+exclude = ["**/.git/**", "**/build/**", "**/node_modules/**", "**/*.bak.tex"]
+
+[sort]
+# What the list is ordered by: "short" or "key".
+by = "short"
+case_sensitive = false
+
+# Replacements applied before comparing. Longest match first. Both real
+# letters and LaTeX accent spellings are allowed.
+[sort.fold]
+"ä" = "a"
+"ö" = "o"
+"ü" = "u"
+"ß" = "ss"
+"é" = "e"
+"è" = "e"
+"ê" = "e"
+"á" = "a"
+"à" = "a"
+"ç" = "c"
+"ё" = "е"
+'\"a' = "a"
+'\"o' = "o"
+'\"u' = "u"
+'\"A' = "a"
+'\"O' = "o"
+'\"U' = "u"
+'\ss' = "ss"
+
+[format]
+# One entry is written as indent + \command{key}[short]{long}.
+indent = "\t"
+# The command that is written for every entry.
+definition_command = "acro"
+# Text kept after \begin{acronym}[width]. Empty keeps what the file has.
+environment_options = ""
+# "longest": set the bracket after \begin{acronym} to the longest short form. "none": leave it.
+width = "longest"
+# Line ending of written files: "lf" or "crlf". "auto" keeps the file's own.
+newline = "auto"
+
+[update]
+# Where "sokrat update" looks for releases: GitHub owner/name.
+repo = "lukassto/sokrat"
+# https only (plain http is accepted for loopback addresses, for tests).
+# The whole [update] table is honoured only in this file, in the user-level
+# config and in a file given with --config or SOKRAT_CONFIG, never in a
+# project file found by the upward search.
+api_url = "https://api.github.com"
+download_url = "https://github.com"
+# Name of the installed file inside the archive.
+binary = "sokrat"
+# Archive name; {name}, {version}, {os} and {arch} are filled in.
+asset_template = "{name}_{version}_{os}_{arch}.tar.gz"
+checksums = "checksums.txt"
+# Build provenance check before the binary is replaced. The tool is looked up
+# on PATH; {file}, {repo} and {version} are filled in.
+attestation_tool = "gh"
+attestation_args = [
+  "attestation", "verify", "{file}", "--repo", "{repo}",
+  "--source-ref", "refs/tags/v{version}", "--deny-self-hosted-runners",
+]
+# true: refuse to update when the tool is missing. false: warn and continue
+# with the checksum check only.
+require_attestation = false
+
+[watch]
+# Quiet time after the last change before the list is sorted. A new change
+# restarts the wait, so a list that is still being edited is left alone.
+delay = "30s"
+# How often the files are checked. No background service: only while
+# "sokrat watch" runs in a terminal.
+poll_interval = "1s"
+
+[init]
+# "sokrat init" only accepts list files with this ending.
+extension = ".tex"
+# Offered when no acronym list was found in the project.
+default_file = "abbreviations.tex"
+# Content of a list file that init creates. <environment> becomes the environment name.
+list_template = '''
+% List of acronyms. Add entries with: sokrat add <key> <short> <long>
+\begin{<environment>}
+\end{<environment>}
+'''
+# Comment block at the top of the .sokrat.toml that init writes.
+config_header = '''
+# sokrat configuration. Only keys that differ from the defaults are needed.
+# Reference: docs/reference/config.md
+'''

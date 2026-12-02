@@ -1,0 +1,134 @@
+# English wording of sokrat. Keys are flat and dotted, {name} is a placeholder.
+# de.yml and ru.yml carry exactly the same keys and placeholders; a test checks it.
+
+cli.usage.main: |
+  usage: sokrat <command> [flags]
+
+  commands:
+    init      set up a project: point sokrat at the .tex file with the list
+    sort      sort the acronym list of one or more files
+    add       add an acronym and keep the list sorted
+    check     find unused, undefined and duplicate acronyms
+    config    print the effective configuration
+    watch     sort a file automatically after it stopped changing
+    doctor    check the setup of the project
+    update    update sokrat to the latest release
+    version   print the version
+
+  global flags:
+    --config FILE   use this config file instead of searching .sokrat.toml
+    --lang CODE     message language: en, de or ru
+
+  Run "sokrat <command> -h" for the flags of a command.
+cli.usage.sort: "usage: sokrat sort [--check] [--diff] [files...]"
+cli.usage.add: "usage: sokrat add [--file FILE] <key> <short> <long>"
+cli.usage.check: "usage: sokrat check [--root DIR]"
+cli.flag.check: "do not write, exit 1 if a file is not sorted"
+cli.flag.diff: "show what would change instead of writing"
+cli.flag.file: "file that holds the list (default: files from the config)"
+cli.flag.root: "project directory to scan"
+cli.flag.config: "config file to use"
+cli.flag.lang: "message language: en, de or ru"
+
+err.unknown_command: "unknown command: {name}"
+err.missing_args: "missing arguments"
+err.config: "config: {error}"
+err.read: "cannot read {path}: {error}"
+err.write: "cannot write {path}: {error}"
+err.parse: "{path}:{line}: {detail}"
+err.no_environment: "{path}: no acronym environment found"
+err.no_files: "no file with an acronym list found; pass a file or set \"files\" in .sokrat.toml"
+err.duplicate_key: "{path}: the key \"{key}\" is already defined"
+err.negative_delay: "the delay must not be negative: {value}"
+err.invalid_entry: "cannot add the entry, {field}: {reason}"
+err.would_corrupt: "{path}: the new list would not read back correctly, nothing was written"
+entry.field.key: "key"
+entry.field.short: "short form"
+entry.field.long: "long form"
+entry.reason.empty: "must not be empty"
+entry.reason.separator: "must not contain spaces or commas"
+entry.reason.newline: "must not contain a line break"
+entry.reason.unbalanced: "has unbalanced braces or brackets"
+entry.reason.percent: "contains an unescaped %, which LaTeX reads as a comment (write \\%)"
+err.bad_lang: "unknown language: {lang}"
+
+sort.done: "{path}: sorted {count} entries"
+sort.unchanged: "{path}: already sorted ({count} entries)"
+sort.newline_only: "only the line endings would change (see format.newline)"
+sort.unsorted: "{path}: not sorted"
+
+add.done: "{path}: added \"{key}\" ({short}), {count} entries"
+
+check.unused: "{path}:{line}: unused acronym \"{key}\""
+check.undefined: "{path}:{line}: undefined acronym \"{key}\""
+check.duplicate: "{path}:{line}: duplicate key \"{key}\" (first at {first})"
+check.ok: "{count} acronyms defined, no problems found"
+check.summary: "{unused} unused, {undefined} undefined, {duplicate} duplicate"
+
+cli.usage.doctor: "usage: sokrat doctor"
+cli.usage.update: "usage: sokrat update [--check]"
+cli.flag.update_check: "only report whether a newer release exists, exit 1 if so"
+
+doctor.label.ok: "ok  "
+doctor.label.warn: "warn"
+doctor.label.fail: "FAIL"
+doctor.config.ok: "config: {path}"
+doctor.config.warn: "config: no .sokrat.toml found, using the built-in defaults"
+doctor.language.ok: "language: {lang}"
+doctor.version.ok: "version: {version}"
+doctor.version.warn: "version: {version} (a development build, update cannot compare)"
+doctor.scan.fail: "cannot scan the project: {error}"
+doctor.lists.warn: "no file with an acronym list found; set \"files\" in .sokrat.toml"
+doctor.list_parse.fail: "{path}:{line}: {detail}"
+doctor.list_read.fail: "{path}: {error}"
+doctor.list_sorted.ok: "{path}: {count} entries, sorted"
+doctor.list_sorted.warn: "{path}: {count} entries, not sorted (run: sokrat sort)"
+doctor.summary: "{ok} ok, {warn} warnings, {fail} failures"
+
+update.current: "sokrat {version} is the latest release"
+update.available: "update available: {current} -> {latest} (run: sokrat update)"
+update.done: "updated {current} -> {latest}: {path}"
+update.unknown_version: "this is a development build ({version}); latest release is {latest}. Install a release with install.sh"
+update.failed: "update failed: {error}"
+update.checksum: "the downloaded archive for {latest} does not match checksums.txt, nothing was changed"
+update.no_asset: "no release archive for {os}/{arch}"
+
+cli.usage.watch: "usage: sokrat watch [--delay DURATION] [files...]"
+cli.flag.delay: "quiet time after the last change before sorting, for example 30s or 2m (default: watch.delay)"
+
+watch.started: "watching {count} file(s), sorting {delay} after the last change; stop with Ctrl-C"
+watch.changed: "{path}: changed, sorting in {delay} unless it changes again"
+watch.failed: "{path}: {error}"
+watch.stopped: "stopped"
+
+err.update_in_project: "{error}. Update settings are only accepted in the user config ({user}, below $XDG_CONFIG_HOME or your home directory), in a file given with --config or SOKRAT_CONFIG, or in the built-in defaults"
+update.source: "downloading {latest} from {host} ({repo})"
+update.verified: "build provenance verified with {tool}"
+update.unverified: "warning: build provenance was NOT verified ({tool} not found); only the SHA-256 checksum was checked. Install {tool} or use scripts/install.sh"
+update.attestation_failed: "build provenance check failed, nothing was changed: {error}"
+update.no_attestation_tool: "{tool} is required to verify build provenance (update.require_attestation) but was not found; nothing was changed"
+
+cli.usage.init: "usage: sokrat init [--file PATH] [--yes] [--force]"
+cli.flag.init_file: "path of the .tex file that holds the acronym list (created if missing)"
+cli.flag.yes: "do not ask, use the list found in the project or the default path"
+cli.flag.force: "overwrite an existing project config and allow a path outside the working directory"
+
+init.prompt_file: "Path of the .tex file with your acronym list [{default}]: "
+init.found_many: "found {count} acronym lists, offering {path}"
+init.created_list: "{path}: created an empty acronym list"
+init.using_list: "{path}: using the existing acronym list ({count} entries)"
+init.wrote_config: "{path}: written"
+init.next: |
+  next steps:
+    sokrat add eu EU "European Union"   add an entry in its place
+    sokrat sort                         sort {path}
+    sokrat check                        find unused and undefined acronyms
+    sokrat doctor                       check the setup
+err.init_no_file: "no acronym list found and nothing to ask: pass --file PATH or --yes"
+err.init_config_exists: "{path} already exists; use --force to overwrite it"
+err.init_outside: "{path} is outside the working directory; use --force to allow it"
+err.init_extension: "{path}: the file name must end with {extension}"
+err.init_dir: "{path} is a directory, not a file"
+err.init_not_list: "{path}: the file exists but has no acronym environment, it was not changed"
+
+version.line: "sokrat {version} ({commit}, {date})"

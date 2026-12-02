@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" width="880" height="360" role="img" aria-label="How sokrat works: sort reads the definition file, parses entries, orders them by a folded sort key, sets the width argument and writes the file back. check scans all tex files for citation commands and compares them with the definitions.">
+<title>How sokrat works</title>
+<style>
+text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;fill:#1F2937}
+.m{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12px;fill:#0F766E}.h{font-weight:700;font-size:13px;fill:#0F766E;letter-spacing:.06em}
+.b{fill:#F0FDFA;stroke:#0F766E;stroke-width:1.5}.c{fill:#FFF;stroke:#9CA3AF;stroke-width:1.2}
+.ar{stroke:#0F766E;stroke-width:2;fill:none}
+</style>
+<defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0F766E"/></marker></defs>
+<text x="30" y="34" class="h">SORT AND ADD</text>
+<rect class="c" x="30" y="52" width="150" height="76" rx="8"/><text x="105" y="84" text-anchor="middle">definition file</text><text x="105" y="106" text-anchor="middle" class="m">abbreviation.tex</text>
+<rect class="b" x="230" y="52" width="150" height="76" rx="8"/><text x="305" y="84" text-anchor="middle">parse</text><text x="305" y="106" text-anchor="middle" class="m">\acro, comments kept</text>
+<rect class="b" x="430" y="52" width="150" height="76" rx="8"/><text x="505" y="84" text-anchor="middle">sort</text><text x="505" y="106" text-anchor="middle" class="m">fold ä→a, ß→ss</text>
+<rect class="b" x="630" y="52" width="100" height="76" rx="8"/><text x="680" y="84" text-anchor="middle">align</text><text x="680" y="106" text-anchor="middle" class="m">[widest]</text>
+<rect class="c" x="770" y="52" width="80" height="76" rx="8"/><text x="810" y="95" text-anchor="middle">write</text>
+<path class="ar" d="M180 90H226" marker-end="url(#h)"/><path class="ar" d="M380 90H426" marker-end="url(#h)"/><path class="ar" d="M580 90H626" marker-end="url(#h)"/><path class="ar" d="M730 90H766" marker-end="url(#h)"/>
+<text x="30" y="190" class="h">CHECK</text>
+<rect class="c" x="30" y="208" width="190" height="76" rx="8"/><text x="125" y="240" text-anchor="middle">all .tex files</text><text x="125" y="262" text-anchor="middle" class="m">scan.include / exclude</text>
+<rect class="b" x="290" y="208" width="190" height="76" rx="8"/><text x="385" y="240" text-anchor="middle">find uses</text><text x="385" y="262" text-anchor="middle" class="m">\ac \acs \acl \acf ...</text>
+<rect class="b" x="550" y="208" width="140" height="76" rx="8"/><text x="620" y="240" text-anchor="middle">compare</text><text x="620" y="262" text-anchor="middle" class="m">defined vs used</text>
+<rect class="c" x="740" y="208" width="110" height="76" rx="8"/><text x="795" y="240" text-anchor="middle">report</text><text x="795" y="262" text-anchor="middle" class="m">exit 1</text>
+<path class="ar" d="M220 246H286" marker-end="url(#h)"/><path class="ar" d="M480 246H546" marker-end="url(#h)"/><path class="ar" d="M690 246H736" marker-end="url(#h)"/>
+<text x="30" y="332" style="font-size:13px;fill:#6B7280">Every pattern, glob, fold rule and indent comes from the config, nothing is hardcoded.</text>
+</svg>

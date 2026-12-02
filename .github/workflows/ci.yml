@@ -1,0 +1,146 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # Started by the release workflow on the release branch, see release-please.yml.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go mod verify
+      - name: go.mod and go.sum are tidy
+        run: |
+          go mod tidy
+          git diff --exit-code -- go.mod go.sum
+      - run: go vet ./...
+      # The end-to-end tests run in their own job.
+      - run: go test -race -shuffle=on -cover $(go list ./... | grep -v /tests/e2e)
+
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - run: go build -trimpath -o bin/sokrat ./cmd/sokrat
+      - name: Smoke test
+        run: ./bin/sokrat version
+
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Linters are pinned in tools/go.mod, one version for CI, hooks and `make`.
+      - name: gofumpt
+        run: test -z "$(go tool -modfile=tools/go.mod gofumpt -l .)"
+      - name: golangci-lint
+        run: go tool -modfile=tools/go.mod golangci-lint run
+
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: llms-full.txt is current
+        run: python3 scripts/gen-llms-full.py --check
+      - name: Spelling
+        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
+      - name: Local links
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          # Offline: relative links and anchors only, so external sites cannot make CI flaky.
+          args: --offline --no-progress --include-fragments README.md README.de.md README.ru.md docs
+          fail: true
+
+  installer:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # shellcheck ships with the runner image. The tests run the installer
+      # against a fake local release directory, nothing real is downloaded.
+      - name: shellcheck
+        run: shellcheck -S style scripts/install.sh tests/install/test.sh
+      - name: Installer behaviour tests
+        run: bash tests/install/test.sh
+
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      # Builds the real binary and runs it against throwaway projects. A local
+      # test server stands in for the release host, nothing real is downloaded.
+      - name: End-to-end tests
+        run: go test -count=1 -shuffle=on -v ./tests/e2e/...
+
+  gate:
+    if: always()
+    needs: [test, build, lint, docs, installer, e2e]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          TEST_RESULT: ${{ needs.test.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
+          DOCS_RESULT: ${{ needs.docs.result }}
+          INSTALLER_RESULT: ${{ needs.installer.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
+        run: |
+          test "$TEST_RESULT" = success
+          test "$BUILD_RESULT" = success
+          test "$LINT_RESULT" = success
+          test "$DOCS_RESULT" = success
+          test "$INSTALLER_RESULT" = success
+          test "$E2E_RESULT" = success

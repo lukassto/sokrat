@@ -1,0 +1,18 @@
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.claude/settings.local.json
+
+# Local only, not for the public repository
+/tmp/
+
+# Test scratch
+/tests/install/.work/

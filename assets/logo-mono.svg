@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140" role="img" aria-label="sokrat logo, single colour">
+<title>sokrat</title>
+<g transform="translate(30 25)">
+<path d="M0 0H18M0 0V90M0 90H18" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="30" y="8" width="26" height="12" rx="3" fill="currentColor"/>
+<rect x="30" y="30" width="44" height="12" rx="3" fill="currentColor" fill-opacity=".75"/>
+<rect x="30" y="52" width="62" height="12" rx="3" fill="currentColor" fill-opacity=".5"/>
+<rect x="30" y="74" width="80" height="12" rx="3" fill="currentColor" fill-opacity=".3"/>
+<path d="M122 0H104M122 0V90M122 90H104" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" transform="translate(30 0)"/>
+</g>
+<text x="205" y="92" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:64px;font-weight:700" fill="currentColor">sokrat</text>
+</svg>

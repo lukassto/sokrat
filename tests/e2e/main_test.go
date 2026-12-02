@@ -11,7 +11,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"syscall"
 	"testing"
+	"time"
 )
 
 // releaseVersion is stamped into the main test binary, so the update
@@ -75,6 +77,13 @@ type result struct {
 // sokrat runs the release build in dir with a clean environment plus extra
 // KEY=VALUE pairs. HOME and the locale variables are set so that nothing from
 // the developer's machine leaks in.
+const (
+	// execRetries bounds the attempts to start a binary that is still busy.
+	execRetries = 20
+	// execRetryWait is the pause between those attempts.
+	execRetryWait = 25 * time.Millisecond
+)
+
 func sokrat(t *testing.T, dir string, env []string, args ...string) result {
 	t.Helper()
 	return runBinary(t, binary, dir, env, args...)
@@ -82,12 +91,26 @@ func sokrat(t *testing.T, dir string, env []string, args ...string) result {
 
 func runBinary(t *testing.T, bin, dir string, env []string, args ...string) result {
 	t.Helper()
-	cmd := exec.Command(bin, args...)
-	cmd.Dir = dir
-	cmd.Env = cleanEnv(t, env)
-	var out, errOut bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &errOut
-	err := cmd.Run()
+	var (
+		out, errOut bytes.Buffer
+		err         error
+	)
+	// A binary that was written a moment ago can still be open for writing in a
+	// concurrently forked child, and Linux then refuses to execute it (ETXTBSY).
+	// The condition clears within milliseconds, so retry a few times.
+	for attempt := 0; attempt < execRetries; attempt++ {
+		out.Reset()
+		errOut.Reset()
+		cmd := exec.Command(bin, args...)
+		cmd.Dir = dir
+		cmd.Env = cleanEnv(t, env)
+		cmd.Stdout, cmd.Stderr = &out, &errOut
+		err = cmd.Run()
+		if !errors.Is(err, syscall.ETXTBSY) {
+			break
+		}
+		time.Sleep(execRetryWait)
+	}
 	var exit *exec.ExitError
 	code := 0
 	switch {

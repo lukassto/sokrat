@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/lukassto/sokrat/compare/v0.1.1...v0.1.2) (2026-12-02)
+
+
+### Bug fixes
+
+* **ci:** keep the downloaded release outside the workspace in the reproducibility check ([#9](https://github.com/lukassto/sokrat/issues/9)) ([b1797c3](https://github.com/lukassto/sokrat/commit/b1797c33e481580a21728f44749f7f3f9aa3d0c5))
+
 ## [0.1.1](https://github.com/lukassto/sokrat/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 

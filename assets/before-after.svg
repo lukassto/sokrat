@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" width="880" height="330" role="img" aria-label="A LaTeX acronym list before and after sokrat sort: entries are put in alphabetical order, umlauts fold to their base letter, and the width argument is set to the longest short form.">
+<title>Before and after sokrat sort</title>
+<style>
+text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:14px}
+.t{fill:#E6E9EF}.d{fill:#868DA6}.a{fill:#2DD4BF}.h{fill:#F2C94C}.l{font-size:12px;letter-spacing:.08em;font-weight:700}
+</style>
+<rect width="880" height="330" rx="12" fill="#0D1117" stroke="#868DA6" stroke-opacity=".45"/>
+<line x1="440" y1="24" x2="440" y2="306" stroke="#868DA6" stroke-opacity=".35"/>
+<text x="28" y="38" class="d l">BEFORE</text>
+<text x="468" y="38" class="a l">AFTER</text>
+<g xml:space="preserve">
+<text x="28" y="76" class="t">\begin{acronym}[EU]</text>
+<text x="28" y="104" class="t">  \acro{ui}[UI]{User Interface}</text>
+<text x="28" y="132" class="t">  \acro{eu}[EU]{European Union}</text>
+<text x="28" y="160" class="t">  \acro{oepnv}[ÖPNV]{Öffentlicher Nahverkehr}</text>
+<text x="28" y="188" class="t">  \acro{ecoj}[ECoJ]{European Court of Justice}</text>
+<text x="28" y="216" class="t">  \acro{db}[DB]{Database}</text>
+<text x="28" y="244" class="t">\end{acronym}</text>
+<text x="28" y="288" class="d">not sorted, width too small</text>
+<text x="468" y="76" class="t">\begin{acronym}[<tspan class="h">ECoJ</tspan>]</text>
+<text x="468" y="104" class="t">  \acro{db}[DB]{Database}</text>
+<text x="468" y="132" class="t">  \acro{ecoj}[ECoJ]{European Court of Justice}</text>
+<text x="468" y="160" class="t">  \acro{eu}[EU]{European Union}</text>
+<text x="468" y="188" class="t">  \acro{oepnv}[ÖPNV]{Öffentlicher Nahverkehr}</text>
+<text x="468" y="216" class="t">  \acro{ui}[UI]{User Interface}</text>
+<text x="468" y="244" class="t">\end{acronym}</text>
+<text x="468" y="288" class="a">sorted, Ö sorts as O, width fits</text>
+</g>
+</svg>

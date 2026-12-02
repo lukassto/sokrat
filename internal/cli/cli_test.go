@@ -1,0 +1,230 @@
+package cli
+
+import (
+	"bytes"
+	"context"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/fsx"
+	"github.com/lukassto/latex-acronym-automatic-sorter-test/internal/watch"
+)
+
+const unsorted = "\\begin{acronym}[EU]\\itemsep0pt\n\t\\acro{zoll}[Zoll]{Zollverein}\n\t\\acro{aerzte}[Ärzte]{Ärzteverband}\n\t\\acro{eu}[EU]{European Union}\n\\end{acronym}\n"
+
+const sorted = "\\begin{acronym}[Ärzte]\\itemsep0pt\n\t\\acro{aerzte}[Ärzte]{Ärzteverband}\n\t\\acro{eu}[EU]{European Union}\n\t\\acro{zoll}[Zoll]{Zollverein}\n\\end{acronym}\n"
+
+func project(t *testing.T, files map[string]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, content := range files {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func run(t *testing.T, dir string, env map[string]string, args ...string) (code int, out, errOut string) {
+	t.Helper()
+	var o, e bytes.Buffer
+	code = Run(Env{
+		Args:   args,
+		Getenv: func(k string) string { return env[k] },
+		Stdout: &o, Stderr: &e, FS: fsx.OS{}, Cwd: dir,
+		HTTP: &http.Client{Timeout: time.Second}, OS: "linux", Arch: "amd64", Exe: filepath.Join(dir, "sokrat"),
+	})
+	return code, o.String(), e.String()
+}
+
+func TestSortWritesAndIsIdempotent(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"abbr.tex": unsorted})
+	if code, out, _ := run(t, dir, nil, "sort"); code != ExitOK || !strings.Contains(out, "sorted 3 entries") {
+		t.Fatalf("code=%d out=%q", code, out)
+	}
+	got, _ := os.ReadFile(filepath.Join(dir, "abbr.tex"))
+	if string(got) != sorted {
+		t.Fatalf("file:\n%s", got)
+	}
+	if code, out, _ := run(t, dir, nil, "sort"); code != ExitOK || !strings.Contains(out, "already sorted") {
+		t.Fatalf("second run: code=%d out=%q", code, out)
+	}
+}
+
+func TestSortCheckAndDiffDoNotWrite(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"abbr.tex": unsorted})
+	if code, _, _ := run(t, dir, nil, "sort", "--check"); code != ExitFindings {
+		t.Fatalf("--check code=%d", code)
+	}
+	code, out, _ := run(t, dir, nil, "sort", "--diff", "abbr.tex")
+	if code != ExitFindings || !strings.Contains(out, "+\t\\acro{zoll}") {
+		t.Fatalf("--diff code=%d out=%q", code, out)
+	}
+	got, _ := os.ReadFile(filepath.Join(dir, "abbr.tex"))
+	if string(got) != unsorted {
+		t.Fatal("file was modified")
+	}
+}
+
+func TestAddInsertsSortedAndRejectsDuplicates(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"abbr.tex": sorted})
+	if code, _, e := run(t, dir, nil, "add", "--file", "abbr.tex", "bund", "Bund", "Bundesrepublik"); code != ExitOK {
+		t.Fatalf("code=%d err=%q", code, e)
+	}
+	got, _ := os.ReadFile(filepath.Join(dir, "abbr.tex"))
+	if !strings.Contains(string(got), "\\acro{aerzte}[Ärzte]{Ärzteverband}\n\t\\acro{bund}[Bund]{Bundesrepublik}\n\t\\acro{eu}") {
+		t.Fatalf("file:\n%s", got)
+	}
+	if code, _, _ := run(t, dir, nil, "add", "--file", "abbr.tex", "bund", "B", "x"); code != ExitUsage {
+		t.Fatalf("duplicate code=%d", code)
+	}
+}
+
+func TestCheckFindsUnusedUndefinedDuplicate(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{
+		"abbr.tex":    "\\begin{acronym}\n\\acro{eu}[EU]{European Union}\n\\acro{unused}[U]{Unused}\n\\acro{eu}[EU]{Again}\n\\end{acronym}\n",
+		"main.tex":    "\\ac{eu} and \\ac{ghost}\n",
+		"build/x.tex": "\\ac{ignored}\n",
+	})
+	code, out, errOut := run(t, dir, nil, "check")
+	if code != ExitFindings {
+		t.Fatalf("code=%d", code)
+	}
+	for _, want := range []string{`duplicate key "eu"`, `undefined acronym "ghost"`, `unused acronym "unused"`} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in %q", want, out)
+		}
+	}
+	if strings.Contains(out, "ignored") || !strings.Contains(errOut, "1 unused, 1 undefined, 1 duplicate") {
+		t.Errorf("out=%q err=%q", out, errOut)
+	}
+}
+
+func TestCheckCleanProject(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"abbr.tex": sorted, "main.tex": "\\ac{eu}\\ac{zoll}\\acs{aerzte}"})
+	if code, out, _ := run(t, dir, nil, "check"); code != ExitOK || !strings.Contains(out, "3 acronyms defined") {
+		t.Fatalf("code=%d out=%q", code, out)
+	}
+}
+
+func TestLanguageSelection(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"abbr.tex": sorted})
+	if _, out, _ := run(t, dir, nil, "--lang", "de", "sort"); !strings.Contains(out, "bereits sortiert") {
+		t.Fatalf("leading flag: %q", out)
+	}
+	if _, out, _ := run(t, dir, map[string]string{"SOKRAT_LANG": "ru"}, "sort"); !strings.Contains(out, "уже отсортирован") {
+		t.Fatalf("env: %q", out)
+	}
+	if code, _, e := run(t, dir, nil, "sort", "--lang", "fr"); code != ExitUsage || !strings.Contains(e, "fr") {
+		t.Fatalf("bad language: code=%d err=%q", code, e)
+	}
+}
+
+func TestErrorsAndExitCodes(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"plain.tex": "no list here", "bad.tex": "\\begin{acronym}\nstray\n\\end{acronym}\n"})
+	cases := []struct {
+		args []string
+		want int
+	}{
+		{nil, ExitUsage},
+		{[]string{"bogus"}, ExitUsage},
+		{[]string{"add", "only", "two"}, ExitUsage},
+		{[]string{"sort", "plain.tex"}, ExitIO},
+		{[]string{"sort", filepath.Join(dir, "missing.tex")}, ExitIO},
+		{[]string{"sort", "bad.tex"}, ExitIO},
+		{[]string{"version"}, ExitOK},
+		{[]string{"config"}, ExitOK},
+		{[]string{"sort", "-h"}, ExitOK},
+	}
+	for _, c := range cases {
+		if code, _, _ := run(t, dir, nil, c.args...); code != c.want {
+			t.Errorf("%v: code=%d want %d", c.args, code, c.want)
+		}
+	}
+}
+
+func TestProjectConfigControlsFilesAndLayout(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{
+		".sokrat.yml": "files: [lists/a.tex]\nformat:\n  indent: \"    \"\n",
+		"lists/a.tex": unsorted,
+		"other.tex":   unsorted,
+	})
+	if code, _, e := run(t, dir, nil, "sort"); code != ExitOK {
+		t.Fatalf("code=%d err=%q", code, e)
+	}
+	a, _ := os.ReadFile(filepath.Join(dir, "lists/a.tex"))
+	o, _ := os.ReadFile(filepath.Join(dir, "other.tex"))
+	if !strings.Contains(string(a), "\n    \\acro{aerzte}") || string(o) != unsorted {
+		t.Fatalf("a:\n%s\nother:\n%s", a, o)
+	}
+}
+
+func TestFilesInConfigAreRelativeToTheConfigFile(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{
+		".sokrat.yml":    "files: [lists/a.tex]\n",
+		"lists/a.tex":    unsorted,
+		"chapters/x.tex": "text",
+	})
+	if code, _, e := run(t, filepath.Join(dir, "chapters"), nil, "sort"); code != ExitOK {
+		t.Fatalf("code=%d err=%q", code, e)
+	}
+	a, _ := os.ReadFile(filepath.Join(dir, "lists/a.tex"))
+	if string(a) != sorted {
+		t.Fatalf("file:\n%s", a)
+	}
+}
+
+func TestDoctorExitCodes(t *testing.T) {
+	t.Parallel()
+	healthy := project(t, map[string]string{"abbr.tex": sorted, ".sokrat.yml": "language: en\n"})
+	// A development build is a warning, so the exit code is 1 and the list line says sorted.
+	code, out, _ := run(t, healthy, nil, "doctor")
+	if code != ExitFindings || !strings.Contains(out, "3 entries, sorted") {
+		t.Fatalf("code=%d out=%q", code, out)
+	}
+	broken := project(t, map[string]string{"bad.tex": "\\begin{acronym}\nstray\n\\end{acronym}\n"})
+	if code, out, _ := run(t, broken, nil, "doctor", "--lang", "de"); code != ExitIO || !strings.Contains(out, "FAIL") {
+		t.Fatalf("code=%d out=%q", code, out)
+	}
+}
+
+func TestUpdateCheckWithUnreachableHost(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{".sokrat.yml": "update:\n  api_url: http://127.0.0.1:1\n"})
+	code, _, errOut := run(t, dir, nil, "update", "--check")
+	if code != ExitIO || !strings.Contains(errOut, "update failed") {
+		t.Fatalf("code=%d err=%q", code, errOut)
+	}
+}
+
+func TestWatchStopsCleanlyWhenContextEnds(t *testing.T) {
+	t.Parallel()
+	dir := project(t, map[string]string{"abbr.tex": sorted})
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	var o, e bytes.Buffer
+	code := Run(Env{
+		Args: []string{"watch", "--delay", "1s", "abbr.tex"}, Getenv: func(string) string { return "" },
+		Stdout: &o, Stderr: &e, FS: fsx.OS{}, Cwd: dir, Ctx: ctx, Clock: watch.RealClock{},
+	})
+	if code != ExitOK || !strings.Contains(o.String(), "watching 1 file(s), sorting 1s after") || !strings.Contains(o.String(), "stopped") {
+		t.Fatalf("code=%d out=%q err=%q", code, o.String(), e.String())
+	}
+}

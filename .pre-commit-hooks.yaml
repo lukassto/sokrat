@@ -1,0 +1,19 @@
+# Use sokrat as a pre-commit hook in a LaTeX project:
+#   repos:
+#     - repo: https://github.com/lukassto/latex-acronym-automatic-sorter-test
+#       rev: v0.1.0
+#       hooks:
+#         - id: sokrat-sort-check
+- id: sokrat-sort-check
+  name: sokrat sort --check
+  description: Fail when an acronym list is not sorted.
+  entry: sokrat sort --check
+  language: golang
+  files: \.tex$
+- id: sokrat-check
+  name: sokrat check
+  description: Fail on unused, undefined or duplicate acronyms.
+  entry: sokrat check
+  language: golang
+  files: \.tex$
+  pass_filenames: false

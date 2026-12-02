@@ -1,0 +1,90 @@
+# Русские тексты sokrat. Те же ключи и подстановки, что в en.yml.
+
+cli.usage.main: |
+  Использование: sokrat <команда> [флаги]
+
+  Команды:
+    sort      отсортировать список сокращений в одном или нескольких файлах
+    add       добавить сокращение и сохранить сортировку
+    check     найти неиспользуемые, неопределённые и повторяющиеся сокращения
+    config    показать действующую конфигурацию
+    watch     автоматически сортировать файл, когда он перестал меняться
+    doctor    проверить настройку проекта
+    update    обновить sokrat до последнего релиза
+    version   показать версию
+
+  Общие флаги:
+    --config ФАЙЛ   использовать этот файл вместо поиска .sokrat.yml
+    --lang КОД      язык сообщений: en, de или ru
+
+  "sokrat <команда> -h" показывает флаги команды.
+cli.usage.sort: "Использование: sokrat sort [--check] [--diff] [файлы...]"
+cli.usage.add: "Использование: sokrat add [--file ФАЙЛ] <ключ> <сокращение> <расшифровка>"
+cli.usage.check: "Использование: sokrat check [--root КАТАЛОГ]"
+cli.flag.check: "ничего не писать, код 1 если файл не отсортирован"
+cli.flag.diff: "показать изменения вместо записи"
+cli.flag.file: "файл со списком (по умолчанию files из конфигурации)"
+cli.flag.root: "каталог проекта для проверки"
+cli.flag.config: "используемый файл конфигурации"
+cli.flag.lang: "язык сообщений: en, de или ru"
+
+err.unknown_command: "неизвестная команда: {name}"
+err.missing_args: "не хватает аргументов"
+err.config: "конфигурация: {error}"
+err.read: "не удаётся прочитать {path}: {error}"
+err.write: "не удаётся записать {path}: {error}"
+err.parse: "{path}:{line}: {detail}"
+err.no_environment: "{path}: окружение со списком сокращений не найдено"
+err.no_files: "файл со списком сокращений не найден; укажите файл или задайте \"files\" в .sokrat.yml"
+err.duplicate_key: "{path}: ключ \"{key}\" уже определён"
+err.bad_lang: "неизвестный язык: {lang}"
+
+sort.done: "{path}: отсортировано записей: {count}"
+sort.unchanged: "{path}: уже отсортирован (записей: {count})"
+sort.unsorted: "{path}: не отсортирован"
+
+add.done: "{path}: добавлено \"{key}\" ({short}), записей: {count}"
+
+check.unused: "{path}:{line}: неиспользуемое сокращение \"{key}\""
+check.undefined: "{path}:{line}: неопределённое сокращение \"{key}\""
+check.duplicate: "{path}:{line}: повторяющийся ключ \"{key}\" (впервые в {first})"
+check.ok: "определено сокращений: {count}, проблем не найдено"
+check.summary: "неиспользуемых: {unused}, неопределённых: {undefined}, повторов: {duplicate}"
+
+cli.usage.doctor: "Использование: sokrat doctor"
+cli.usage.update: "Использование: sokrat update [--check]"
+cli.flag.update_check: "только сообщить, есть ли новый релиз, код 1 если есть"
+
+doctor.label.ok: "ok  "
+doctor.label.warn: "warn"
+doctor.label.fail: "FAIL"
+doctor.config.ok: "конфигурация: {path}"
+doctor.config.warn: "конфигурация: .sokrat.yml не найден, используются встроенные значения"
+doctor.language.ok: "язык: {lang}"
+doctor.version.ok: "версия: {version}"
+doctor.version.warn: "версия: {version} (сборка для разработки, update не может сравнить)"
+doctor.scan.fail: "не удаётся просмотреть проект: {error}"
+doctor.lists.warn: "файл со списком сокращений не найден; задайте \"files\" в .sokrat.yml"
+doctor.list_parse.fail: "{path}:{line}: {detail}"
+doctor.list_read.fail: "{path}: {error}"
+doctor.list_sorted.ok: "{path}: записей {count}, отсортирован"
+doctor.list_sorted.warn: "{path}: записей {count}, не отсортирован (выполните: sokrat sort)"
+doctor.summary: "ok: {ok}, предупреждений: {warn}, ошибок: {fail}"
+
+update.current: "sokrat {version} это последний релиз"
+update.available: "доступно обновление: {current} -> {latest} (выполните: sokrat update)"
+update.done: "обновлено {current} -> {latest}: {path}"
+update.unknown_version: "это сборка для разработки ({version}); последний релиз {latest}. Установите релиз через install.sh"
+update.failed: "обновление не удалось: {error}"
+update.checksum: "скачанный архив для {latest} не совпадает с checksums.txt, ничего не изменено"
+update.no_asset: "нет архива релиза для {os}/{arch}"
+
+cli.usage.watch: "Использование: sokrat watch [--delay ДЛИТЕЛЬНОСТЬ] [файлы...]"
+cli.flag.delay: "пауза после последнего изменения перед сортировкой, например 30s или 2m (по умолчанию watch.delay)"
+
+watch.started: "слежу за файлами: {count}, сортировка через {delay} после последнего изменения; выход: Ctrl-C"
+watch.changed: "{path}: изменён, сортировка через {delay}, если он не изменится снова"
+watch.failed: "{path}: {error}"
+watch.stopped: "остановлено"
+
+version.line: "sokrat {version} ({commit}, {date})"

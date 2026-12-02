@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="sokrat: sort and check LaTeX acronym lists">
+<title>sokrat social preview</title>
+<rect width="1280" height="640" fill="#0D1117"/>
+<rect x="0" y="0" width="14" height="640" fill="#0F766E"/>
+<g transform="translate(110 170) scale(1.5)">
+<path d="M0 0H18M0 0V90M0 90H18" fill="none" stroke="#2DD4BF" stroke-width="8" stroke-linecap="round"/>
+<rect x="30" y="8" width="26" height="12" rx="3" fill="#2DD4BF"/><rect x="30" y="30" width="44" height="12" rx="3" fill="#2DD4BF" fill-opacity=".75"/><rect x="30" y="52" width="62" height="12" rx="3" fill="#2DD4BF" fill-opacity=".5"/><rect x="30" y="74" width="80" height="12" rx="3" fill="#2DD4BF" fill-opacity=".3"/>
+<path d="M152 0H134M152 0V90M152 90H134" fill="none" stroke="#2DD4BF" stroke-width="8" stroke-linecap="round"/>
+</g>
+<text x="400" y="270" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:110px;font-weight:700" fill="#E6E9EF">sokrat</text>
+<text x="404" y="350" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:34px" fill="#2DD4BF">Sort and check LaTeX acronym lists.</text>
+<text x="404" y="410" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:26px" fill="#868DA6">One binary. Umlauts, Cyrillic, CI check. Config only.</text>
+</svg>

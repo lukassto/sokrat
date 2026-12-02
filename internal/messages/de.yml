@@ -1,0 +1,90 @@
+# Deutsche Texte von sokrat. Gleiche Schlüssel und Platzhalter wie en.yml.
+
+cli.usage.main: |
+  Aufruf: sokrat <Befehl> [Optionen]
+
+  Befehle:
+    sort      Akronymliste in einer oder mehreren Dateien sortieren
+    add       Akronym hinzufügen und die Liste sortiert halten
+    check     ungenutzte, undefinierte und doppelte Akronyme finden
+    config    wirksame Konfiguration ausgeben
+    watch     eine Datei automatisch sortieren, wenn sie sich nicht mehr ändert
+    doctor    Einrichtung des Projekts prüfen
+    update    sokrat auf das neueste Release aktualisieren
+    version   Version ausgeben
+
+  Globale Optionen:
+    --config DATEI   diese Config statt der Suche nach .sokrat.yml verwenden
+    --lang CODE      Sprache der Meldungen: en, de oder ru
+
+  "sokrat <Befehl> -h" zeigt die Optionen eines Befehls.
+cli.usage.sort: "Aufruf: sokrat sort [--check] [--diff] [Dateien...]"
+cli.usage.add: "Aufruf: sokrat add [--file DATEI] <Schlüssel> <Kurzform> <Langform>"
+cli.usage.check: "Aufruf: sokrat check [--root VERZEICHNIS]"
+cli.flag.check: "nichts schreiben, Exit 1 wenn eine Datei nicht sortiert ist"
+cli.flag.diff: "Änderungen anzeigen statt schreiben"
+cli.flag.file: "Datei mit der Liste (Standard: files aus der Config)"
+cli.flag.root: "Projektverzeichnis, das durchsucht wird"
+cli.flag.config: "zu verwendende Config-Datei"
+cli.flag.lang: "Sprache der Meldungen: en, de oder ru"
+
+err.unknown_command: "unbekannter Befehl: {name}"
+err.missing_args: "Argumente fehlen"
+err.config: "Config: {error}"
+err.read: "{path} kann nicht gelesen werden: {error}"
+err.write: "{path} kann nicht geschrieben werden: {error}"
+err.parse: "{path}:{line}: {detail}"
+err.no_environment: "{path}: keine Akronym-Umgebung gefunden"
+err.no_files: "keine Datei mit einer Akronymliste gefunden; Datei angeben oder \"files\" in .sokrat.yml setzen"
+err.duplicate_key: "{path}: der Schlüssel \"{key}\" ist schon definiert"
+err.bad_lang: "unbekannte Sprache: {lang}"
+
+sort.done: "{path}: {count} Einträge sortiert"
+sort.unchanged: "{path}: bereits sortiert ({count} Einträge)"
+sort.unsorted: "{path}: nicht sortiert"
+
+add.done: "{path}: \"{key}\" ({short}) hinzugefügt, {count} Einträge"
+
+check.unused: "{path}:{line}: ungenutztes Akronym \"{key}\""
+check.undefined: "{path}:{line}: undefiniertes Akronym \"{key}\""
+check.duplicate: "{path}:{line}: doppelter Schlüssel \"{key}\" (zuerst bei {first})"
+check.ok: "{count} Akronyme definiert, keine Probleme gefunden"
+check.summary: "{unused} ungenutzt, {undefined} undefiniert, {duplicate} doppelt"
+
+cli.usage.doctor: "Aufruf: sokrat doctor"
+cli.usage.update: "Aufruf: sokrat update [--check]"
+cli.flag.update_check: "nur melden, ob es ein neueres Release gibt, Exit 1 wenn ja"
+
+doctor.label.ok: "ok  "
+doctor.label.warn: "warn"
+doctor.label.fail: "FAIL"
+doctor.config.ok: "Config: {path}"
+doctor.config.warn: "Config: keine .sokrat.yml gefunden, eingebaute Standardwerte aktiv"
+doctor.language.ok: "Sprache: {lang}"
+doctor.version.ok: "Version: {version}"
+doctor.version.warn: "Version: {version} (Entwicklungsstand, update kann nicht vergleichen)"
+doctor.scan.fail: "Projekt kann nicht durchsucht werden: {error}"
+doctor.lists.warn: "keine Datei mit einer Akronymliste gefunden; \"files\" in .sokrat.yml setzen"
+doctor.list_parse.fail: "{path}:{line}: {detail}"
+doctor.list_read.fail: "{path}: {error}"
+doctor.list_sorted.ok: "{path}: {count} Einträge, sortiert"
+doctor.list_sorted.warn: "{path}: {count} Einträge, nicht sortiert (sokrat sort ausführen)"
+doctor.summary: "{ok} ok, {warn} Warnungen, {fail} Fehler"
+
+update.current: "sokrat {version} ist das aktuelle Release"
+update.available: "Update verfügbar: {current} -> {latest} (sokrat update ausführen)"
+update.done: "aktualisiert {current} -> {latest}: {path}"
+update.unknown_version: "dies ist ein Entwicklungsstand ({version}); neuestes Release ist {latest}. Ein Release mit install.sh installieren"
+update.failed: "Update fehlgeschlagen: {error}"
+update.checksum: "das heruntergeladene Archiv für {latest} passt nicht zu checksums.txt, nichts wurde geändert"
+update.no_asset: "kein Release-Archiv für {os}/{arch}"
+
+cli.usage.watch: "Aufruf: sokrat watch [--delay DAUER] [Dateien...]"
+cli.flag.delay: "Ruhezeit nach der letzten Änderung vor dem Sortieren, zum Beispiel 30s oder 2m (Standard: watch.delay)"
+
+watch.started: "überwache {count} Datei(en), sortiere {delay} nach der letzten Änderung; Beenden mit Strg-C"
+watch.changed: "{path}: geändert, sortiere in {delay}, falls sie sich nicht erneut ändert"
+watch.failed: "{path}: {error}"
+watch.stopped: "beendet"
+
+version.line: "sokrat {version} ({commit}, {date})"
